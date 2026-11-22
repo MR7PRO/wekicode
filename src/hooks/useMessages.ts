@@ -76,7 +76,7 @@ export function useMessages() {
     if (!user) return;
 
     const channel = supabase
-      .channel("messages-realtime")
+      .channel(`messages-realtime-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "messages" },
@@ -184,7 +184,7 @@ export function useChatMessages(conversationId: string | null) {
     if (!conversationId) return;
 
     const channel = supabase
-      .channel(`chat-${conversationId}`)
+      .channel(`chat-${conversationId}-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
         {
