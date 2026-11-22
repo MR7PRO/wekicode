@@ -8,6 +8,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { useAuth } from "@/contexts/AuthContext";
+import { Link, useNavigate } from "react-router-dom";
+import { useForumNotifications } from "@/hooks/useForumNotifications";
 
 export interface Notification {
   id: string;
@@ -140,7 +142,23 @@ const notificationColors = {
 };
 
 export function NotificationBell() {
-  const { notifications, unreadCount, markAsRead, markAllAsRead, clearNotification } = useNotifications();
+  const { notifications: localNotifications, unreadCount: localUnread, markAsRead, markAllAsRead, clearNotification } = useNotifications();
+  const forum = useForumNotifications();
+  const navigate = useNavigate();
+  const unreadCount = localUnread + forum.unread;
+  const notifications = [
+    ...localNotifications.map(n => ({ ...n, source: "local" as const, link: null as string | null })),
+    ...forum.notifications.map(n => ({
+      id: n.id,
+      type: "general" as const,
+      title: n.title,
+      message: n.body ?? "",
+      timestamp: new Date(n.created_at),
+      read: n.is_read,
+      source: "forum" as const,
+      link: n.link,
+    })),
+  ].sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
   const [isOpen, setIsOpen] = useState(false);
 
   const formatTime = (date: Date) => {
@@ -163,6 +181,7 @@ export function NotificationBell() {
           variant="ghost"
           size="icon"
           className="relative"
+          aria-label="الإشعارات"
           onMouseEnter={() => setIsOpen(true)}
         >
           <Bell className="w-5 h-5" />
@@ -184,7 +203,8 @@ export function NotificationBell() {
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className="w-80 p-0"
+        className="w-80 max-w-[calc(100vw-2rem)] p-0"
+        dir="rtl"
         onMouseLeave={() => setIsOpen(false)}
       >
         <div className="flex items-center justify-between p-3 border-b border-border">
@@ -194,7 +214,7 @@ export function NotificationBell() {
               variant="ghost"
               size="sm"
               className="text-xs"
-              onClick={markAllAsRead}
+              onClick={() => { markAllAsRead(); void forum.markAllRead(); }}
             >
               <Check className="w-3 h-3 ml-1" />
               قراءة الكل
@@ -214,14 +234,21 @@ export function NotificationBell() {
                 const Icon = notificationIcons[notification.type];
                 return (
                   <motion.div
-                    key={notification.id}
+                    key={`${notification.source}-${notification.id}`}
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 20 }}
                     className={`p-3 border-b border-border last:border-0 hover:bg-secondary/50 transition-colors cursor-pointer ${
                       !notification.read ? "bg-primary/5" : ""
                     }`}
-                    onClick={() => markAsRead(notification.id)}
+                    onClick={() => {
+                      if (notification.source === "forum") void forum.markRead(notification.id);
+                      else markAsRead(notification.id);
+                      if (notification.link) {
+                        setIsOpen(false);
+                        navigate(notification.link);
+                      }
+                    }}
                   >
                     <div className="flex items-start gap-3">
                       <div className={`w-8 h-8 rounded-lg flex items-center justify-center bg-secondary ${notificationColors[notification.type]}`}>
@@ -243,7 +270,7 @@ export function NotificationBell() {
                           {formatTime(notification.timestamp)}
                         </span>
                       </div>
-                      <Button
+                      {notification.source === "local" && <Button
                         variant="ghost"
                         size="icon"
                         className="h-6 w-6 shrink-0"
@@ -253,13 +280,18 @@ export function NotificationBell() {
                         }}
                       >
                         <X className="w-3 h-3" />
-                      </Button>
+                      </Button>}
                     </div>
                   </motion.div>
                 );
               })}
             </AnimatePresence>
           )}
+        </div>
+        <div className="p-2 border-t border-border text-center">
+          <Link to="/notifications" onClick={() => setIsOpen(false)} className="text-xs text-primary hover:underline">
+            عرض كل الإشعارات
+          </Link>
         </div>
       </PopoverContent>
     </Popover>
