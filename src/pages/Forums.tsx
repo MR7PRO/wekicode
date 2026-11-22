@@ -9,12 +9,41 @@ import { Hash, Plus } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { breadcrumbLd } from "@/lib/seo";
+import { lazy, Suspense } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { Footer } from "@/components/layout/Footer";
+import { BottomNav } from "@/components/layout/BottomNav";
+import { GrowthGate } from "@/components/growth/GrowthGate";
+
+const AuthenticatedForumHome = lazy(() => import("@/components/forums/AuthenticatedForumHome"));
 
 export default function Forums() {
+  const { user } = useAuth();
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["forums-directory"],
     queryFn: fetchCategoriesWithForums,
   });
+
+  if (user) {
+    return (
+      <div className="min-h-screen bg-background">
+        <SEOHead
+          title="موسوعة WekiCode — منتديات المبرمجين والفريلانسرز"
+          description="منتديات، نقاشات، أسئلة، مقالات، فرص، أدوات، ومسارات تعلم — كل شيء منظم وقابل للبحث."
+          path="/forums"
+        />
+        <Navbar />
+        <main>
+          <GrowthGate />
+          <Suspense fallback={<div className="container mx-auto pt-24"><Skeleton className="h-48 w-full" /></div>}>
+            <AuthenticatedForumHome />
+          </Suspense>
+        </main>
+        <Footer />
+        <BottomNav />
+      </div>
+    );
+  }
 
   return (
     <>

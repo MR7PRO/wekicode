@@ -17,6 +17,7 @@ import {
   Gift,
   CreditCard,
   Store,
+  MessagesSquare,
 } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -34,9 +35,11 @@ import { NotificationBell } from "@/components/notifications/NotificationSystem"
 import { MessagesBadge } from "@/components/messages/MessagesBadge";
 import { GlobalSearch } from "./GlobalSearch";
 import { QuickCreate } from "./QuickCreate";
+import { isNavigationActive } from "@/lib/navigation";
 
 const navLinks = [
   { path: "/", label: "الرئيسية", icon: Code2 },
+  { path: "/forums", label: "المنتديات", icon: MessagesSquare },
   { path: "/questions", label: "الأسئلة", icon: HelpCircle },
   { path: "/articles", label: "المقالات", icon: FileText },
   { path: "/jobs", label: "الوظائف", icon: Briefcase },
@@ -66,9 +69,9 @@ export function Navbar() {
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 glass border-b border-border/50">
-      <div className="container mx-auto px-3">
+      <div className="w-full max-w-[1600px] mx-auto px-3">
         {/* Top row */}
-        <div className="flex items-center justify-between gap-3 h-16">
+        <div className="flex items-center justify-between gap-1.5 h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 group shrink-0">
             <BrandLogo className="w-8 h-8 object-contain drop-shadow-[0_2px_8px_rgba(59,130,246,0.3)] group-hover:scale-110 transition-all duration-300" />
@@ -83,19 +86,19 @@ export function Navbar() {
           </Link>
 
           {/* Desktop Nav links - text only */}
-          <div className="hidden lg:flex items-center gap-0 flex-1 min-w-0 justify-center">
+          <div className="hidden lg:flex items-center gap-1 flex-1 min-w-0 justify-between overflow-x-auto">
             {navLinks.map((link) => {
-              const isActive = location.pathname === link.path;
+              const isActive = isNavigationActive(location.pathname, link.path);
               return (
-                <Link key={link.path} to={link.path}>
                   <Button
-                    variant={isActive ? "default" : "ghost"}
+                    key={link.path}
+                    asChild
+                    variant={isActive ? "navigationActive" : "ghost"}
                     size="sm"
-                    className={`h-8 px-1.5 text-xs font-semibold ${isActive ? "shadow-glow" : ""}`}
+                    className="h-9 px-1.5 text-sm font-semibold shrink-0 flex-1"
                   >
-                    {link.label}
+                    <Link to={link.path} aria-current={isActive ? "page" : undefined}>{link.label}</Link>
                   </Button>
-                </Link>
               );
             })}
           </div>
@@ -110,10 +113,10 @@ export function Navbar() {
                 <QuickCreate />
                 <MessagesBadge />
                 <NotificationBell />
-                <ProgressWidget />
+                <ProgressWidget compact />
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="relative h-8 w-8 rounded-full ms-0.5">
+                    <Button variant="ghost" className="relative h-8 w-8 rounded-full ms-0.5" aria-label="خيارات الحساب">
                       <Avatar className="h-8 w-8">
                         <AvatarImage src={profile?.avatar_url ?? undefined} />
                         <AvatarFallback className="bg-primary text-primary-foreground text-xs">
@@ -187,17 +190,19 @@ export function Navbar() {
             <div className="flex flex-col gap-2">
               {navLinks.map((link) => {
                 const Icon = link.icon;
-                const isActive = location.pathname === link.path;
+                const isActive = isNavigationActive(location.pathname, link.path);
                 return (
-                  <Link key={link.path} to={link.path} onClick={() => setIsOpen(false)}>
                     <Button
-                      variant={isActive ? "default" : "ghost"}
+                      key={link.path}
+                      asChild
+                      variant={isActive ? "navigationActive" : "ghost"}
                       className="w-full justify-start"
                     >
-                      <Icon className="w-4 h-4" />
-                      {link.label}
+                      <Link to={link.path} aria-current={isActive ? "page" : undefined} onClick={() => setIsOpen(false)}>
+                        <Icon className="w-4 h-4" />
+                        {link.label}
+                      </Link>
                     </Button>
-                  </Link>
                 );
               })}
               <div className="flex items-center justify-between pt-4 border-t border-border/50">

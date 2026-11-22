@@ -7,7 +7,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-export function ProgressWidget() {
+export function ProgressWidget({ compact = false }: { compact?: boolean }) {
   const { profile, user } = useAuth();
 
   if (!user || !profile) return null;
@@ -25,10 +25,10 @@ export function ProgressWidget() {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-secondary/80 border border-border/50 hover:border-primary/30 transition-all cursor-pointer">
+        <div className={`flex items-center rounded-xl bg-secondary/80 border border-border/50 hover:border-primary/30 transition-all cursor-pointer ${compact ? "gap-1 px-1.5 py-1" : "gap-2 px-3 py-1.5"}`}>
           {/* Level badge */}
           <div className="relative">
-            <div className="w-9 h-9 rounded-lg bg-gradient-primary flex items-center justify-center shadow-glow">
+            <div className={`${compact ? "w-7 h-7" : "w-9 h-9"} rounded-lg bg-gradient-primary flex items-center justify-center shadow-glow`}>
               <span className="text-sm font-bold text-primary-foreground">{level}</span>
             </div>
             <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-gradient-accent flex items-center justify-center">
@@ -37,8 +37,8 @@ export function ProgressWidget() {
           </div>
 
           {/* Progress info */}
-          <div className="hidden lg:flex flex-col min-w-[80px]">
-            <div className="flex items-center gap-1 text-xs text-muted-foreground">
+          <div className={`hidden lg:flex flex-col ${compact ? "w-10" : "min-w-[80px]"}`}>
+            <div className={`flex items-center gap-1 text-muted-foreground ${compact ? "text-[10px]" : "text-xs"}`}>
               <span>المستوى {level}</span>
             </div>
             <div className="h-1.5 bg-secondary rounded-full overflow-hidden mt-1">
@@ -50,9 +50,9 @@ export function ProgressWidget() {
           </div>
 
           {/* Points */}
-          <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-gradient-accent">
-            <Coins className="w-4 h-4 text-accent-foreground" />
-            <span className="text-sm font-bold text-accent-foreground">{points.toLocaleString()}</span>
+          <div className={`flex items-center gap-1 py-1 rounded-lg bg-gradient-accent ${compact ? "px-1" : "px-2"}`}>
+            <Coins className={`${compact ? "w-3 h-3" : "w-4 h-4"} text-accent-foreground`} />
+            <span className={`${compact ? "text-xs" : "text-sm"} font-bold text-accent-foreground`}>{points.toLocaleString()}</span>
           </div>
         </div>
       </TooltipTrigger>
