@@ -93,7 +93,8 @@ serve(async (req) => {
     if (!(action in LIMITS)) return json({ error: "unknown_action" }, 400);
 
     // rate limit
-    const { data: cnt } = await sb.rpc("ai_usage_count_today", { _user_id: user.id, _action: action });
+    const { data: cnt, error: cntErr } = await sb.rpc("ai_usage_count_today", { _user_id: user.id, _action: action });
+    if (cntErr || typeof cnt !== "number") return json({ error: "rate_limit_unavailable" }, 503);
     if ((cnt ?? 0) >= LIMITS[action]) {
       return json({ error: "daily_limit", message: `تجاوزت الحد اليومي (${LIMITS[action]}) لهذه الأداة. حاول غدًا.` }, 429);
     }

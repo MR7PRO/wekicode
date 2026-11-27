@@ -151,7 +151,10 @@ serve(async (req) => {
 
     if (rateLimitError) {
       console.error("Rate limit check failed:", rateLimitError.message);
-      // Don't block on rate limit errors, just log and continue
+      // Fail closed: never serve AI requests when the limit cannot be verified
+      return new Response(JSON.stringify({ error: "تعذر التحقق من حد الاستخدام، حاول لاحقاً" }), {
+        status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     } else {
       const rateLimitResult = rateLimitData as RateLimitResult;
       
