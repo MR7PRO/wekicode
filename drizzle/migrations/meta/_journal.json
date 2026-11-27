@@ -22,6 +22,13 @@
       "when": 1794217807483,
       "tag": "0002_verification_summary_respect_expiry",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795780803723,
+      "tag": "0003_security_audit_13_1",
+      "breakpoints": true
     }
   ]
 }

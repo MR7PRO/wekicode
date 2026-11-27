@@ -3905,6 +3905,10 @@ export type Database = {
       }
       mark_forum_solution: { Args: { p_reply_id: string }; Returns: Json }
       recalculate_seller_trust: { Args: { p_user_id: string }; Returns: Json }
+      recalculate_seller_trust_internal: {
+        Args: { p_user_id: string }
+        Returns: Json
+      }
       record_activity: {
         Args: { _kind: string; _points?: number }
         Returns: Json
