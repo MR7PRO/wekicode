@@ -4,4 +4,4 @@
 - [x] Add and run offline regression tests for the AI fail-closed fix (106 total tests passed; 3 staging RLS tests skipped).
 - [x] Verify signed-in page availability as a test user and document remaining verification limits.
 - [x] Correct the audit report with actual permission and trigger evidence.
-- [ ] Apply buyer-only completion after submission; blocked on approval of the smallest migration and rollback proposal.
+- [ ] Verify and save the approved buyer-only completion migration and isolated-staging tests.

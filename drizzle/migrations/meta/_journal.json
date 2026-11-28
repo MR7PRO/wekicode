@@ -29,6 +29,13 @@
       "when": 1795780803723,
       "tag": "0003_security_audit_13_1",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795863875645,
+      "tag": "0004_guard_order_completion",
+      "breakpoints": true
     }
   ]
 }

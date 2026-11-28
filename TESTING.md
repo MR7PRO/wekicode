@@ -59,3 +59,20 @@ auth/database endpoints with redirects disabled. The ordinary application client
 With no staging available, run only `bun run test tests/security` with all `RLS_*` variables unset:
 offline gate tests execute; all three database RLS tests skip. Passing gate tests are **not** evidence
 that live RLS policies pass. No real email, notification, payment, AI or identity flow is exercised.
+
+## Order completion authorization
+
+`tests/security/orderCompletion.test.ts` uses the same fail-fast isolation gate and guarded fetch.
+With no staging it skips all four database tests; it never tests permissions against production.
+In isolated staging only, seed four distinct test orders with user A as buyer and non-admin user B
+as seller: two `submitted`, one `pending`, and one `disputed`. Set their UUIDs in
+`RLS_ORDER_BUYER_SUBMITTED_ID`, `RLS_ORDER_SELLER_SUBMITTED_ID`, `RLS_ORDER_PENDING_ID`,
+and `RLS_ORDER_DISPUTED_ID`. Missing fixture IDs skip the corresponding tests; wrong fixture
+ownership or starting status fails rather than allowing an empty-data pass.
+
+For dispute resolution, manually provision a third dedicated test admin and set
+`RLS_ORDER_ADMIN_EMAIL` and `RLS_ORDER_ADMIN_PASSWORD`. Its credentials pass the same validation
+before the SDK loads. No service-role credentials or automatic role assignments are used.
+Missing admin credentials skip that test. Apply the completion migration to staging first.
+The successful tests actually complete their staging fixtures and run normal order triggers;
+reseed disposable fixtures before another run. Never use real users/orders or production data.
