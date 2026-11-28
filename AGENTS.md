@@ -6,3 +6,5 @@
 
 - Render the welcome experience at `/` regardless of auth state; host the existing signed-in community experience at `/forums` to keep navigation destinations distinct.
 - Use segment-boundary matching for active navbar sections so detail pages retain their parent highlight without marking home active.
+
+- AI authorization regression tests execute the existing handlers in an isolated VM with mocked clients and fetch, so no database or AI network access occurs.

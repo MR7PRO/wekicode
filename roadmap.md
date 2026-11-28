@@ -1,5 +1,7 @@
-# Navbar and page separation
+# Phase 13.1 — Finish security audit
 
-- [x] Enlarge and spread navbar links without removing controls; use orange for the active section.
-- [x] Keep the original welcome page at home and move the signed-in forum experience to Forums.
-- [x] Verify navigation, layout, and regression tests.
+- [x] Confirm the approved authorization migration is applied and saved in history.
+- [x] Add and run offline regression tests for the AI fail-closed fix (106 total tests passed; 3 staging RLS tests skipped).
+- [x] Verify signed-in page availability as a test user and document remaining verification limits.
+- [x] Correct the audit report with actual permission and trigger evidence.
+- [ ] Apply buyer-only completion after submission; blocked on approval of the smallest migration and rollback proposal.
