@@ -13,9 +13,9 @@ The approved migration `drizzle/migrations/0003_security_audit_13_1.sql` is alre
 | Medium | AI limits failed open | Both existing handlers return 503 on limit-check errors before model requests. Ten offline executable-handler tests pass: missing auth, invalid sessions, limit failures, exhausted limits, and successful authenticated requests for both endpoints. |
 | Low | Other-user AI usage probe | Anonymous/authenticated execution of `ai_usage_count_today` is false; system execution remains true for ai-forum. |
 
-## Confirmed remaining finding
+## Order-completion safeguard — applied
 
-**Medium — Order completion is not authorized server-side.** Live `orders_participant_update` permits both parties to update, and `guard_order_fields` locks price, fees, and parties but not who may complete an order. The browser exposes completion only to the buyer after `submitted`, but a seller can bypass that control through the API. Your confirmed rule is: sellers submit; buyers confirm completion after submission; staff resolve disputes. The smallest proposed change below is not applied yet.
+**Previously Medium — Order completion lacked server-side authorization.** The approved migration `drizzle/migrations/0004_guard_order_completion.sql` was saved in commit `5a66b39`. Read-only live catalog inspection on November 29, 2026 confirms the SECURITY INVOKER function and enabled BEFORE UPDATE trigger `guard_order_completion` are installed. The function permits completion only by the buyer from `submitted`, or an existing admin from `disputed`, and otherwise raises SQLSTATE `42501`. `orders_participant_update` remains unchanged; the trigger supplements it. The original fee/party guard and notification triggers remain enabled. No orders were modified during verification.
 
 ## Corrections to the earlier report
 
@@ -27,10 +27,11 @@ The approved migration `drizzle/migrations/0003_security_audit_13_1.sql` is alre
 ## Verification actually executed
 
 - Read-only live catalog inspection of function privileges, definitions, message/conversation triggers, and relevant policies.
-- Final regression suite including the new tests: 106 passed; 3 isolated-database RLS tests skipped.
+- Final regression suite including safeguard coverage: 111 passed; 7 isolated-database tests skipped (3 general RLS, 4 order completion).
+- Offline tests cover seller delivery, buyer-only completion, rejection before submission, and admin/staff dispute controls. Six startup tests confirm both database suites reject unsafe environments before loading the SDK. These are not live authorization tests.
 - Added ten offline AI authorization tests; all passed. Every client and model request is mocked; no private key or actual database access is used by these tests.
 - Signed in as a temporary **test user, not your account**: Messages page, new-conversation dialog, and the test user's profile rendered without page runtime errors. No message was sent, and no real user conversation was opened.
-- Preview build log reports `build OK`; no manual build or dependency installation was performed.
+- Current preview build log reports `build OK` (November 29, 2026, 05:31:06 UTC). No app source changes, manual build, or dependency installation were performed.
 
 ### Not executed / limitations
 
@@ -39,7 +40,7 @@ The approved migration `drizzle/migrations/0003_security_audit_13_1.sql` is alre
 - Netlify was not authenticated or redeployed. The database fixes affect the shared backend immediately, but signed-in Netlify flows remain unverified.
 - Complete order transition authorization beyond the narrow completion rule remains outside the proposed change; it requires a separately reviewed transition matrix.
 
-## Smallest order-completion migration — approval required
+## Approved order-completion migration — already applied
 
 Add one BEFORE UPDATE trigger. Existing financial-field guards and policies remain unchanged. Only a buyer may move `submitted` to `completed`; an existing authorized admin may resolve a `disputed` order as completed. This does not grant new table access to staff, change fees, or alter existing rows. Other transitions are unchanged.
 
@@ -63,13 +64,13 @@ BEFORE UPDATE ON public.marketplace_orders
 FOR EACH ROW EXECUTE FUNCTION public.guard_order_completion();
 ```
 
-**Rollback of this proposed change only:**
+**Rollback of this applied change only (not executed):**
 
 ```sql
 DROP TRIGGER IF EXISTS guard_order_completion ON public.marketplace_orders;
 DROP FUNCTION IF EXISTS public.guard_order_completion();
 ```
 
-Rollback restores the current permissive completion behavior, so use it only for a confirmed compatibility issue. It does not undo any previously approved fix or modify order records.
+Rollback restores the former permissive completion behavior, so use it only for a confirmed compatibility issue. It does not undo any previously approved fix or modify order records.
 
-**Before reporting the new rule as verified:** add isolated-staging tests proving a buyer can complete a submitted order, a seller cannot, a buyer cannot complete an unsubmitted order, and an authorized admin can resolve a disputed order. If staging remains unavailable, report these as skipped rather than claiming enforcement tests passed.
+**Remaining verification blocker:** all four isolated-staging completion tests exist but are skipped because no isolated staging credentials and disposable fixtures are configured. Actual buyer completion, seller denial, unsubmitted-order denial, and admin dispute resolution have not been exercised end-to-end. Netlify signed-in flows also remain unverified; no production permission mutations were used as a substitute.

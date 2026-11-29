@@ -4,4 +4,5 @@
 - [x] Add and run offline regression tests for the AI fail-closed fix (106 total tests passed; 3 staging RLS tests skipped).
 - [x] Verify signed-in page availability as a test user and document remaining verification limits.
 - [x] Correct the audit report with actual permission and trigger evidence.
-- [ ] Verify and save the approved buyer-only completion migration and isolated-staging tests.
+- [x] Confirm and save the approved buyer-only completion migration and run offline regression tests.
+- [ ] Execute four order-completion authorization flows in isolated staging (blocked: dedicated staging credentials and disposable order fixtures unavailable; signed-in Netlify verification also remains unperformed).

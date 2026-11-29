@@ -16,6 +16,16 @@ describe("order state machine", () => {
     expect(canTransitionOrder("submitted", "completed", "buyer")).toBe(true);
     expect(canTransitionOrder("submitted", "completed", "seller")).toBe(false);
   });
+  it("buyers cannot complete orders before submission", () => {
+    for (const status of ["pending", "accepted", "in_progress", "revision_requested"] as const) {
+      expect(canTransitionOrder(status, "completed", "buyer")).toBe(false);
+    }
+  });
+  it("sellers submit delivery rather than confirm completion", () => {
+    expect(canTransitionOrder("in_progress", "submitted", "seller")).toBe(true);
+    expect(canTransitionOrder("in_progress", "completed", "seller")).toBe(false);
+    expect(canTransitionOrder("in_progress", "submitted", "buyer")).toBe(false);
+  });
   it("cancelled is terminal", () => {
     for (const a of ["buyer", "seller", "staff", "other"] as const) expect(allowedOrderTransitions("cancelled", a)).toEqual([]);
   });
