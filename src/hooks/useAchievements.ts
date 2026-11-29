@@ -48,7 +48,7 @@ export async function fetchEarnedAchievements(userId: string): Promise<EarnedAch
  * for a re-evaluation — it can never write to `user_achievements`.
  */
 export function useAchievements(userId?: string) {
-  const { user } = useAuth();
+  const { user, refreshProfile } = useAuth();
   const targetId = userId ?? user?.id;
   const qc = useQueryClient();
 
@@ -60,7 +60,10 @@ export function useAchievements(userId?: string) {
 
   const earned = useQuery({
     queryKey: ["user-achievements", targetId],
-    queryFn: () => fetchEarnedAchievements(targetId!),
+    queryFn: () => {
+      if (!targetId) throw new Error("A user is required to load achievements");
+      return fetchEarnedAchievements(targetId);
+    },
     enabled: !!targetId,
     staleTime: 1000 * 60 * 2,
   });
@@ -72,6 +75,7 @@ export function useAchievements(userId?: string) {
     const res = data as { success?: boolean; awarded?: string[] } | null;
     const awarded = res?.awarded ?? [];
     if (awarded.length > 0) {
+      await refreshProfile();
       qc.invalidateQueries({ queryKey: ["user-achievements", user.id] });
       const defs = definitions.data ?? (await fetchAchievementDefinitions());
       for (const slug of awarded) {
@@ -84,7 +88,7 @@ export function useAchievements(userId?: string) {
       }
     }
     return awarded;
-  }, [user, qc, definitions.data]);
+  }, [user, refreshProfile, qc, definitions.data]);
 
   const earnedIds = new Set((earned.data ?? []).map((e) => e.achievement_id));
 

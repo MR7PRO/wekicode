@@ -55,7 +55,7 @@ export default function Leaderboard() {
 
   useEffect(() => {
     fetchLeaderboard();
-  }, [user, period]);
+  }, [user, period, profile?.points]);
 
   const fetchLeaderboard = async () => {
     setLoading(true);
@@ -424,7 +424,7 @@ export default function Leaderboard() {
                     <div className="text-left">
                       <div className="flex items-center gap-2">
                         <Coins className="w-4 h-4 text-accent" />
-                        <span className="text-lg font-bold text-accent">{(profile.points ?? 0).toLocaleString()}</span>
+                        <span className="text-lg font-bold text-accent">{(users.find(u => u.user_id === user.id)?.points ?? 0).toLocaleString()}</span>
                       </div>
                       <div className="flex items-center gap-1 text-sm text-muted-foreground">
                         <Star className="w-3 h-3" />
