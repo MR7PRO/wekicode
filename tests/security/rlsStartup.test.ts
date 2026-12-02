@@ -34,4 +34,12 @@ describe("RLS startup safety", () => {
     await expect(import("./orderCompletion.test")).rejects.toThrow("RLS safety gate rejected environment");
     expect(sdkLoaded).not.toHaveBeenCalled();
   });
+
+  it.each(unsafeEnvironments)("rejects unsafe points-test configuration before loading the database SDK (%#)", async (env) => {
+    vi.resetModules();
+    vi.stubEnv("RLS_TEST_ENV", env.RLS_TEST_ENV);
+    vi.stubEnv("RLS_TEST_URL", env.RLS_TEST_URL);
+    await expect(import("./pointsIntegrity.test")).rejects.toThrow("RLS safety gate rejected environment");
+    expect(sdkLoaded).not.toHaveBeenCalled();
+  });
 });

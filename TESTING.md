@@ -76,3 +76,43 @@ before the SDK loads. No service-role credentials or automatic role assignments 
 Missing admin credentials skip that test. Apply the completion migration to staging first.
 The successful tests actually complete their staging fixtures and run normal order triggers;
 reseed disposable fixtures before another run. Never use real users/orders or production data.
+
+## Points and rewards integrity (Phase 13.2)
+
+Offline regressions: `bun run test -- tests/components/achievementBalance.test.tsx tests/components/leaderboardIntegrity.test.tsx tests/security/rlsStartup.test.ts --maxWorkers=2`.
+They exercise existing hooks/pages with mocked clients: achievement awards refresh the shared
+profile, the current-user ranking uses queried points rather than a stale profile, and search
+preserves the original rank. No scoring engine or parallel balance is introduced.
+
+`tests/security/pointsIntegrity.test.ts` contains seven real-database regressions, all skipped
+without isolated staging. It uses the same pre-SDK safety gate and origin-bound no-redirect
+fetch. Configure the staging variables above, never application/production credentials.
+Use new disposable fixtures for every run; successful tests consume stock, spend points,
+record check-ins, submit a quiz, and claim a challenge in **staging only**.
+
+Fixture contract (manually seed only in isolated staging; never copy live users):
+- User A: starting balance 100, `current_streak=2`, `last_checkin_date` yesterday UTC,
+  no `streak_3` badge, no check-in today/future. User B: starting balance 30, streak 0,
+  no check-in today. These balances already include seeded historical events; seed them once,
+  do not reset real balances. Use a fresh disposable environment when repeating tests.
+- `RLS_POINTS_STOCK_REWARD_ID`: active reward, cost 20, stock 1, no prior redemptions.
+- `RLS_POINTS_SPEND_REWARD_ID`: a different active reward, cost 20, stock NULL,
+  no prior redemptions. Two concurrent purchases from balance 30 must leave 10 and one row.
+- `RLS_POINTS_QUIZ_ID`: one question, correct answer index 0, 10 points; no prior attempt by A.
+  A repeated submission must award exactly 10 once.
+- `RLS_POINTS_CHALLENGE_ID`: active in today's UTC window, reward 25, type `answers`,
+  target 1; seed one eligible answer by A within that window, with no prior awarded progress.
+  Include any answer-trigger points in A's initial 100. Concurrent claims must award 25 once.
+
+Run `bun run test -- tests/security/pointsIntegrity.test.ts --maxWorkers=2` on staging before
+and after the approved proposal. Missing optional fixture IDs skip those tests; wrong fixture
+values fail. Date, immediate-badge, and duplicate-day tests require the baseline accounts.
+Several tests intentionally fail against the current confirmed vulnerable configuration;
+do not change assertions to make that configuration pass. Seven skips are **not** evidence
+that redemption concurrency, dates, badges, or duplicate claims are safe in production.
+
+Also validate repeated solution selection, expired challenge claims, purchase/redemption races,
+streak milestones (7 days = base 5 + bonus 25), and period leaderboard visibility with two
+different users before considering the full integrity audit resolved. Those scenarios remain
+unexecuted, not silently passed. Review-only SQL and rollback are under `.lovable/reviews/`;
+they are deliberately outside migration directories and have not been applied.

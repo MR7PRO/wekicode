@@ -8,3 +8,6 @@
 - Use segment-boundary matching for active navbar sections so detail pages retain their parent highlight without marking home active.
 
 - AI authorization regression tests execute the existing handlers in an isolated VM with mocked clients and fetch, so no database or AI network access occurs.
+
+- Points concurrency regressions use disposable isolated fixtures and the existing RLS gate before SDK import; this protects live balances and stock.
+- Unapproved integrity SQL stays in review files, outside migration directories; this prevents accidental deployment before explicit approval and staging validation.

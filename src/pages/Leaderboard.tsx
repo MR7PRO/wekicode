@@ -445,8 +445,8 @@ export default function Leaderboard() {
                 </div>
                 
                 <div className="divide-y divide-border/50">
-                  {filteredUsers.map((u, index) => {
-                    const rank = index + 1;
+                  {filteredUsers.map((u) => {
+                    const rank = users.findIndex(rankedUser => rankedUser.user_id === u.user_id) + 1;
                     const isCurrentUser = user && u.user_id === user.id;
                     
                     return (
