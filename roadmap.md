@@ -9,7 +9,7 @@
 
 # Phase 13.2 — Points and rewards integrity
 
-- [ ] Inspect authoritative earning/spending functions, policies, constraints, and leaderboard calculations.
-- [ ] Fix confirmed code-only problems and add focused offline regression tests.
-- [ ] Verify balance display sources and safe existing flows without live mutations.
-- [ ] Produce severity-ranked evidence, proposed database migration and validation/rollback plan; do not apply without approval.
+- [x] Inspect authoritative earning/spending functions, policies, constraints, and leaderboard calculations.
+- [x] Fix confirmed code-only problems and add focused offline regression tests.
+- [ ] Apply integrity migration and run staging tests (waiting on approval and isolated staging credentials; signed-in display check also pending).
+- [x] Produce severity-ranked evidence, proposed database migration and validation/rollback plan; do not apply without approval.
