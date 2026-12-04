@@ -11,5 +11,5 @@
 
 - [x] Inspect authoritative earning/spending functions, policies, constraints, and leaderboard calculations.
 - [x] Fix confirmed code-only problems and add focused offline regression tests.
-- [ ] Apply integrity migration and run staging tests (waiting on approval and isolated staging credentials; signed-in display check also pending).
+- [x] Apply integrity migration (0005). [ ] Staging concurrency tests and signed-in display check (waiting on isolated staging credentials / sign-in).
 - [x] Produce severity-ranked evidence, proposed database migration and validation/rollback plan; do not apply without approval.

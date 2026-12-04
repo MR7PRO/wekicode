@@ -20,3 +20,6 @@ Duplicate check-ins (unique), quiz retakes (guard + unique), duplicate achieveme
 
 ## Proposal
 `phase-13-2-proposed.sql` (not applied) + `phase-13-2-rollback.sql` (exact pre-audit definitions). Validate with `tests/security/pointsIntegrity.test.ts` on isolated staging first.
+
+## Applied
+Migration 0005_points_integrity_13_2 applied 2026-12-03 with approval; rollback in phase-13-2-rollback.sql (also restores anon execute on complete_challenge if needed).
