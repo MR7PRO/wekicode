@@ -104,15 +104,14 @@ Fixture contract (manually seed only in isolated staging; never copy live users)
   target 1; seed one eligible answer by A within that window, with no prior awarded progress.
   Include any answer-trigger points in A's initial 100. Concurrent claims must award 25 once.
 
-Run `bun run test -- tests/security/pointsIntegrity.test.ts --maxWorkers=2` on staging before
-and after the approved proposal. Missing optional fixture IDs skip those tests; wrong fixture
-values fail. Date, immediate-badge, and duplicate-day tests require the baseline accounts.
-Several tests intentionally fail against the current confirmed vulnerable configuration;
-do not change assertions to make that configuration pass. Seven skips are **not** evidence
-that redemption concurrency, dates, badges, or duplicate claims are safe in production.
+Run `bun run test -- tests/security/pointsIntegrity.test.ts --maxWorkers=2` on staging to validate
+applied migration `0005_points_integrity_13_2`. Missing optional fixture IDs skip those tests;
+wrong fixture values fail. Date, immediate-badge, and duplicate-day tests require the baseline
+accounts. Seven skips are **not** evidence that redemption concurrency, dates, badges, or duplicate
+claims behave safely under concurrent production requests.
 
 Also validate repeated solution selection, expired challenge claims, purchase/redemption races,
 streak milestones (7 days = base 5 + bonus 25), and period leaderboard visibility with two
 different users before considering the full integrity audit resolved. Those scenarios remain
-unexecuted, not silently passed. Review-only SQL and rollback are under `.lovable/reviews/`;
-they are deliberately outside migration directories and have not been applied.
+unexecuted, not silently passed. The approved proposal is applied as migration 0005; the original
+review SQL and exact rollback remain under `.lovable/reviews/` for audit history.
