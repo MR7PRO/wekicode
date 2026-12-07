@@ -11,3 +11,4 @@
 
 - Points concurrency regressions use disposable isolated fixtures and the existing RLS gate before SDK import; this protects live balances and stock.
 - Unapproved integrity SQL stays in review files, outside migration directories; this prevents accidental deployment before explicit approval and staging validation.
+- Community database and browser workflows share the RLS startup gate, use exact run-owned cleanup, and disable browser credential recordings; this protects live accounts and keeps results honest when fixtures are unavailable.

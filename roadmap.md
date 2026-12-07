@@ -1,5 +1,13 @@
 # Phase 13.1 — Finish security audit
 
+# Phase 14.1 — Real community workflow testing (this draft only)
+
+- [x] Add isolated forum workflow integration coverage and pre-SDK startup safety regressions.
+- [x] Extend Playwright with desktop/mobile community workflows and blocked external services.
+- [x] Run focused tests and the existing offline suite; inspect preview build diagnostics (147 passed, 21 database tests skipped; 4 browser runs skipped; build OK).
+- [x] Document workflow coverage, disposable fixtures, cleanup, executed results and limitations in TESTING.md.
+- [ ] Execute real community database and desktop/mobile workflows (blocked: this draft has no isolated RLS test logins, forum/tag IDs or moderator fixture; real Realtime transport remains unverified).
+
 - [x] Confirm the approved authorization migration is applied and saved in history.
 - [x] Add and run offline regression tests for the AI fail-closed fix.
 - [x] Verify signed-in page availability as a test user and document remaining verification limits.

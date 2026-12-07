@@ -42,4 +42,20 @@ describe("RLS startup safety", () => {
     await expect(import("./pointsIntegrity.test")).rejects.toThrow("RLS safety gate rejected environment");
     expect(sdkLoaded).not.toHaveBeenCalled();
   });
+
+  for (const module of ["integration", "browser"] as const) {
+    it.each([...unsafeEnvironments, { RLS_TEST_ENV: "local", RLS_TEST_URL: "http://127.0.0.1:8001", SUPABASE_SERVICE_ROLE_KEY: "forbidden-test-placeholder" }])(
+      `rejects unsafe community ${module} configuration before loading the database SDK (%#)`, async (env) => {
+        vi.resetModules();
+        vi.stubEnv("RLS_TEST_ENV", env.RLS_TEST_ENV);
+        vi.stubEnv("RLS_TEST_URL", env.RLS_TEST_URL);
+        if ("SUPABASE_SERVICE_ROLE_KEY" in env) vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", env.SUPABASE_SERVICE_ROLE_KEY);
+        const load = module === "integration"
+          ? import("../integration/communityWorkflow.test")
+          : import("../../e2e/community/workflow.spec");
+        await expect(load).rejects.toThrow("RLS safety gate rejected environment");
+        expect(sdkLoaded).not.toHaveBeenCalled();
+      },
+    );
+  }
 });

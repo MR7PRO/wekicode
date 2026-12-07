@@ -115,3 +115,112 @@ streak milestones (7 days = base 5 + bonus 25), and period leaderboard visibilit
 different users before considering the full integrity audit resolved. Those scenarios remain
 unexecuted, not silently passed. The approved proposal is applied as migration 0005; the original
 review SQL and exact rollback remain under `.lovable/reviews/` for audit history.
+
+## Phase 14.1 — Real community workflow coverage
+
+This phase changes tests/documentation only, inside this draft. No application UI, policies,
+database structures, production accounts, live balances or dependencies were changed.
+
+### Coverage matrix and actual results
+
+| Workflow / guarantee | Executed offline evidence | Prepared real-database / Playwright evidence | Current status |
+|---|---|---|---|
+| Disposable A/B authentication | Environment rejects real/unsafe accounts | Real password authentication; assert A/B are distinct non-moderators | Database and browser runs skipped |
+| A completes onboarding | Real hook saves only A, refreshes shared profile; rejection/signed-out paths | Read saved preferences, cross-user update denial; six-step browser flow | Hook passed; persistence/UI unverified |
+| Question creation and tags | Existing API links selected tags after topic insert; failed insert stops linking | B discovers exact unique question; tag association readback; browser selects tag | API passed; database/UI unverified |
+| Private bookmarks | Existing API add/remove identity scoping | Own bookmark readback, B cannot read/forge A's bookmark | API passed; RLS/UI unverified |
+| B replies and votes | Reply payload/no client points; repeated same-direction vote toggles | Persist reply/vote, reject forged ownership and duplicate vote; score 1 / reply count 1 | API passed; server/UI unverified |
+| A accepts a valid reply | Existing server RPC used; denial propagated | B denied acceptance; A accepted; solved status/reply reference readback | API passed; server/UI unverified |
+| Server reputation | No client-side award in create/reply/vote paths | Exact deltas: A +2 topic, +5 B upvote; B +3 reply, +15 accepted solution | Server deltas unverified |
+| Permitted notifications | Recipient-filtered hook, account switch, query invalidation, distinct channels and cleanup | B sees only its solution notice for this topic; A sees reply notice; cross-user read/update and forged INSERT denied | Hook passed; notification RLS unverified |
+| Report and authorized moderation | API records pending reporter/reviewer; server denial propagated | B reports via public authenticated API; moderator reads/reviews/locks; B cannot moderate/review/reply after lock; moderator UI action/readback | API passed; moderator workflow unverified |
+| Realtime | Existing hook subscription and callback exercised with mocked transport | Browser WebSockets deliberately blocked; no actual delivery or WebSocket authorization claim | Mocked hook passed; live transport unverified |
+| Mobile | No styling/snapshot assertions | Pixel 7 runs full member/moderator flows; overflow and heading bounds checked after real controls are used | Both mobile runs skipped |
+| Startup safety | Both new database-backed entry modules reject unsafe config before SDK load | Same origin-bound no-redirect SDK fetch; isolated loopback UI and browser network confinement | Offline startup regressions passed |
+
+Actual commands/results in this draft:
+- Focused Vitest: `bun run test -- tests/unit/communityApi.test.ts tests/components/communityHooks.test.tsx tests/security/communityEnv.test.ts tests/security/rlsStartup.test.ts tests/integration/communityWorkflow.test.ts --maxWorkers=2`:
+  **37 passed, 7 skipped**. Includes 9 existing startup checks and 28 new offline regressions.
+- Full offline suite: `bun run test -- --maxWorkers=2`: **147 passed, 21 skipped**.
+  The skips are 7 new community database tests and the 14 existing staging-only tests.
+  Existing React Router future-option warnings are non-failing.
+- Playwright (final recheck): `E2E_BASE_URL=http://localhost:8080 bun run test:e2e -- e2e/community/workflow.spec.ts --workers=1`:
+  **4 skipped**, zero authenticated browser workflows executed (2 desktop, 2 mobile).
+  An earlier two-worker skip-only check also reported four skips; configured runs require one worker.
+- Preview build diagnostics inspected after edits: **build OK**. No manual app build or
+  typecheck was run; the platform supplies build diagnostics.
+
+There are **no real workflow passes** to claim here: `RLS_TEST_URL`, A/B credentials and
+community fixture IDs are not configured in this draft. Infrastructure or credentials from
+another staging draft are not automatically available here. No service-role credential was
+used, no test user was created through privileged APIs, and no production access occurred.
+
+### Isolated fixture requirements
+
+1. Use only this draft's separate data or a manually verified isolated staging environment
+   with the current app structure. Never point tests at the production project, copy real
+   accounts, or supply a service-role key. The test runner refuses partial/unsafe configuration.
+2. Provision two confirmed, disposable ordinary accounts with unique test-marked emails, as
+   required by the existing `RLS_*` gate above. A starts with `onboarding_completed=false`,
+   empty `preferred_tracks`, no invite code and no existing community activity; B is a distinct
+   ordinary user. Use fresh accounts for each verification batch and no other sessions on them.
+   Authentication is used rather than signup to avoid real email delivery. Signup/email
+   confirmation itself is outside this phase's executed coverage.
+3. Provide one active test forum and an existing test tag; set their UUIDs in
+   `RLS_COMMUNITY_FORUM_ID` and `RLS_COMMUNITY_TAG_ID`. Tests verify both exist instead of
+   accepting empty queries as passes. The onboarding feature must be enabled in staging.
+   If example rows are needed, maintain them in `db/seed.sql` and apply it transactionally;
+   this phase does not create or copy any example rows or credentials.
+4. Optional but required for the complete moderation workflow: provision a third disposable
+   account with the existing moderator role and set `RLS_COMMUNITY_MOD_EMAIL` /
+   `RLS_COMMUNITY_MOD_PASSWORD`. These credentials pass the same account/environment gate;
+   the tests verify the role but never grant it. Missing moderator credentials skip only
+   the moderation test; malformed/duplicate credentials fail before the SDK loads.
+5. With base RLS credentials valid, missing forum/tag IDs skip the community suites;
+   malformed IDs fail fast. With no `RLS_*` configuration at all, all real workflows skip.
+   Keep credentials outside tracked files and out of command output/artifacts.
+
+### Running against staging safely
+
+Database: `bun run test -- tests/integration/communityWorkflow.test.ts --maxWorkers=1`.
+The suite is sequential because later assertions require its exact prior workflow result;
+failed prerequisites fail subsequent checks, never turn empty data into success.
+
+Browser: use a loopback UI configured to call **the same validated test backend** and its public
+key. Do not reuse a production build or change the ordinary app client to point at production.
+Set `E2E_BASE_URL=http://localhost:8080` (or another bare loopback origin),
+`E2E_COMMUNITY_ISOLATED=true` plus the same RLS/forum/tag/moderator variables, then:
+`bun run test:e2e -- e2e/community/workflow.spec.ts --workers=1`.
+Do not run database and browser suites simultaneously on these shared accounts.
+The browser suite refuses multiple workers before SDK access, serializes its tests and disables
+retries. Desktop and mobile therefore cannot race over the same balances/preferences.
+
+Browser requests are confined to the loopback app's assets and the exact validated
+auth/database origin. Backend redirects are rejected; unrelated backend calls fail, not reroute
+to live data. AI/function requests return mocked failures, third-party requests are blocked and
+WebSockets are closed. Analytics/auth external services are not allowed to leave the test.
+Password entry and session traffic are never saved in traces, video or automatic failure
+screenshots; explicit screenshots occur only after authenticated workflow completion.
+
+### Cleanup and honest limitations
+
+- Every question uses `community-test-<random UUID>`. Cleanup targets its exact ID, author
+  and unique title; cascades remove its replies/votes/bookmarks/tags/reports. Topic-linked
+  notifications are deleted only within each authenticated recipient's scope. Preferences
+  are restored from the test account's own initial values. No broad deletes or balance resets.
+- Failed assertions still attempt cleanup, including finding a just-created question by its
+  unique author/title. A hard process crash may leave fixtures. Discard the disposable accounts
+  and draft after verification; earned reputation and unlinked upvote notifications can remain
+  because rolling back unrelated account state is unsafe. Repeated runs require fresh accounts.
+- The moderator E2E report is prepared through B's public authenticated API. **Confirmed
+  existing UI gap:** `src/pages/TopicDetail.tsx`'s report button only calls a toast and does not
+  create a report. Report submission through that button is not claimed as covered or working;
+  no unrelated UI was modified. `createReport` and moderator review paths are covered separately.
+- Topic vote buttons and selectable tag badges lack accessible control names/roles. Browser
+  selectors use the existing rendered icon and exact tag text without changing the UI.
+- **Source-level risk, not staging-confirmed:** the checked-in `mark_forum_solution` function
+  awards +15 on each call without a repeat guard. This phase verifies one valid acceptance;
+  repeated acceptance, live deployed definitions and concurrent awards remain unverified.
+- Actual Realtime delivery, WebSocket RLS, signup email confirmation, notification ordering under
+  concurrent delivery, disabled-onboarding behavior and physical-device touch/keyboard behavior
+  remain unverified. Passing mocked hooks does not validate server authorization.
