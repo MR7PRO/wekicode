@@ -37,7 +37,7 @@ const features = [
   },
   {
     icon: Gift,
-    title: "المكافئات والجوائز",
+    title: "المكافآت والجوائز",
     description: "استعرض أمثلة لمكافآت غير نقدية؛ الاستفادة الفعلية مشروطة بالشراكات.",
     link: "/rewards",
     color: "warning",

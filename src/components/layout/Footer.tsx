@@ -86,7 +86,7 @@ export const Footer = forwardRef<HTMLElement>(function Footer(_, ref) {
               </li>
               <li>
                 <Link to="/rewards" className="text-muted-foreground hover:text-primary transition-colors">
-                  المكافئات والنقاط
+                  المكافآت والنقاط
                 </Link>
               </li>
             </ul>

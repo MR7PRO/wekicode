@@ -26,7 +26,7 @@ export function CTASection() {
 
           <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
             سجّل الآن وابدأ رحلتك مع مجتمع من المبرمجين والمبدعين. 
-            تعلم، اعمل، واكسب النقاط في منصة واحدة.
+            استكشف التعلم والعمل الحر ونظام التحفيز في النموذج الأكاديمي.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -45,7 +45,7 @@ export function CTASection() {
           <div className="mt-12 flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-success" />
-              <span>500+ مبرمج نشط</span>
+              <span>مجتمع تقني قيد البناء</span>
             </div>
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-primary" />
