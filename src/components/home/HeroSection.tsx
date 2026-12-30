@@ -75,10 +75,10 @@ export function HeroSection() {
   }, [counts]);
 
   const stats = [
-    { icon: Users, label: "مبرمج نشط", value: counts ? formatNumber(counts.users) : "—", color: "text-primary" },
+    { icon: Users, label: "ملف بالنموذج", value: counts ? formatNumber(counts.users) : "—", color: "text-primary" },
     { icon: HelpCircle, label: "سؤال", value: counts ? formatNumber(counts.questions) : "—", color: "text-accent" },
     { icon: FileText, label: "مقال", value: counts ? formatNumber(counts.articles) : "—", color: "text-success" },
-    { icon: Briefcase, label: "وظيفة مفتوحة", value: counts ? formatNumber(counts.jobs) : "—", color: "text-warning" },
+    { icon: Briefcase, label: "فرصة بالنموذج", value: counts ? formatNumber(counts.jobs) : "—", color: "text-warning" },
   ];
 
   return (
@@ -114,8 +114,7 @@ export function HeroSection() {
           </h1>
 
           <p data-home-hero="copy" className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto lg:mx-0 mb-8 opacity-0">
-            منصة وحاضنة أعمال فلسطينية في قطاع غزة توفر للطلبة والفريلانسرز مساحة عمل متكاملة 
-            مع كهرباء وإنترنت سريع، فرص عمل، مشاركة المعرفة ونظام نقاط تفاعلي.
+            منصة فلسطينية للطلبة والفريلانسرز تجمع فرص العمل ومشاركة المعرفة ونظام النقاط، مع رؤية لمساحات عمل مجهزة بالكهرباء والإنترنت.
           </p>
 
           <div data-home-hero="actions" className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 mb-12">
@@ -150,6 +149,7 @@ export function HeroSection() {
               );
             })}
           </div>
+          <p className="text-xs text-muted-foreground mt-3">الأرقام تعرض سجلات النموذج وقد تتضمن بيانات تجريبية.</p>
           </div>
 
           <div className="home-command-center relative hidden lg:block opacity-0" aria-hidden="true">

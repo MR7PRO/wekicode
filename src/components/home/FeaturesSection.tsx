@@ -17,7 +17,7 @@ const features = [
     description: "اطرح أسئلتك البرمجية واحصل على إجابات من خبراء المجتمع. اكسب نقاطاً عند مساعدة الآخرين.",
     link: "/questions",
     color: "primary",
-    stats: "2,500+ سؤال"
+    stats: "أسئلة تقنية"
   },
   {
     icon: Briefcase,
@@ -25,7 +25,7 @@ const features = [
     description: "تصفح عروض العمل من العملاء وقدم على المشاريع التي تناسب مهاراتك. مثل Upwork لكن محلي.",
     link: "/jobs",
     color: "accent",
-    stats: "150+ فرصة عمل"
+    stats: "فرص العمل"
   },
   {
     icon: BookOpen,
@@ -33,15 +33,15 @@ const features = [
     description: "تعلم من دورات ومقالات مشتركة من المبرمجين. شارك معرفتك واكسب نقاطاً.",
     link: "/courses",
     color: "success",
-    stats: "80+ دورة"
+    stats: "دورات تقنية"
   },
   {
     icon: Gift,
     title: "المكافئات والجوائز",
-    description: "حوّل نقاطك إلى اشتراكات بالوورك سبيس، قسائم مالية، أو خدمات متنوعة.",
+    description: "استكشف مكافآت غير نقدية، منها اشتراكات ومساحات عمل وخدمات تعليمية مقترحة.",
     link: "/rewards",
     color: "warning",
-    stats: "20+ مكافأة"
+    stats: "كتالوج المكافآت"
   },
   {
     icon: Coins,
@@ -54,10 +54,10 @@ const features = [
   {
     icon: Shield,
     title: "وورك سبيس غزة",
-    description: "مساحة عمل مجهزة بالكهرباء والإنترنت السريع. بيئة مثالية للإنتاجية.",
+    description: "رؤية لمساحة عمل مجهزة بالكهرباء والإنترنت لدعم الإنتاجية.",
     link: "/rewards",
     color: "accent",
-    stats: "24/7 متاح"
+    stats: "رؤية مستقبلية"
   },
 ];
 

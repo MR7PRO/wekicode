@@ -146,7 +146,7 @@ export default function Developers() {
               <div className="text-2xl font-bold text-foreground">
                 {developers.length}
               </div>
-              <div className="text-xs text-muted-foreground">مبرمج</div>
+              <div className="text-xs text-muted-foreground">ملفات عامة بالنموذج</div>
             </div>
             <div className="glass rounded-xl p-4 border-border/50 text-center">
               <Code2 className="w-6 h-6 text-accent mx-auto mb-1" />

@@ -73,6 +73,9 @@ interface Redemption {
   reward?: Reward;
 }
 
+// Cash-out is excluded from the academic flow; non-cash demo requests remain available.
+const isFutureCashReward = (reward: Reward) => reward.category === "قسائم مالية" || /قسيمة مالية|رصيد نقدي|تحويل إلى حساب|حسابك البنكي|سحب نقدي|cash.out|bank transfer/i.test(reward.title + " " + reward.description);
+
 export default function Rewards() {
   const { user, profile, refreshProfile } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState("الكل");
@@ -136,6 +139,10 @@ export default function Rewards() {
   );
 
   const handleRedeem = async (reward: Reward) => {
+    if (isFutureCashReward(reward)) {
+      toast({ title: "خيار مستقبلي", description: "الاستبدال النقدي والتحويل البنكي خارج نطاق النسخة الأكاديمية.", variant: "destructive" });
+      return;
+    }
     if (!user) {
       toast({
         title: "يجب تسجيل الدخول",
@@ -264,7 +271,7 @@ export default function Rewards() {
                 <span className="text-gradient-accent">والجوائز</span>
               </h1>
               <p className="text-muted-foreground">
-                استبدل نقاطك بمكافآت حقيقية واشتراكات وقسائم مالية
+                استكشف المكافآت وطلبات الاستبدال التجريبية؛ لا يوجد سحب نقدي أو تحويل بنكي.
               </p>
             </div>
             
@@ -282,6 +289,8 @@ export default function Rewards() {
               </div>
             </div>
           </div>
+
+          <p className="text-sm text-muted-foreground mb-6">الحضور والسلاسل والتحديات باقية للتحفيز. القواعد والأرصدة المعروضة تخص النموذج الأولي؛ في النسخة الأكاديمية المستهدفة، يلزم إثبات تعلم أو مساهمة مفيدة قبل منح رصيد مؤهل للاستبدال. الاستبدال الحالي تجربة وظيفية وليس وعداً بتسليم فعلي.</p>
 
           {/* How to Earn */}
           <div className="glass rounded-2xl p-6 border-border/50 mb-8">
@@ -343,7 +352,8 @@ export default function Rewards() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
                 {filteredRewards.map((reward) => {
                   const Icon = getIcon(reward.image_url);
-                  const canRedeem = userPoints >= reward.points_cost && (reward.stock === null || reward.stock > 0);
+                  const futureCash = isFutureCashReward(reward);
+                  const canRedeem = !futureCash && userPoints >= reward.points_cost && (reward.stock === null || reward.stock > 0);
                   const colors = getColorClass(reward.category);
 
                   return (
@@ -394,7 +404,7 @@ export default function Rewards() {
                         disabled={!canRedeem || isRedeeming}
                         onClick={() => handleRedeem(reward)}
                       >
-                        {isRedeeming && selectedReward?.id === reward.id ? (
+                        {futureCash ? "مستقبلية — غير متاحة نقدياً" : isRedeeming && selectedReward?.id === reward.id ? (
                           <>
                             <Loader2 className="w-4 h-4 animate-spin" />
                             جاري الاستبدال...
@@ -402,7 +412,7 @@ export default function Rewards() {
                         ) : canRedeem ? (
                           <>
                             <ShoppingBag className="w-4 h-4" />
-                            استبدال
+                            استبدال تجريبي
                           </>
                         ) : reward.stock !== null && reward.stock === 0 ? (
                           "نفذت الكمية"
@@ -488,7 +498,7 @@ export default function Rewards() {
           </DialogHeader>
           <div className="space-y-4 mt-4">
             <p className="text-muted-foreground">
-              تم استبدال <span className="text-foreground font-bold">{lastRedeemed?.title}</span> بنجاح!
+              تم تسجيل طلب تجريبي لاستبدال <span className="text-foreground font-bold">{lastRedeemed?.title}</span>.
             </p>
             <div className="p-4 rounded-xl bg-secondary/50">
               <div className="text-sm text-muted-foreground mb-1">تم خصم</div>
@@ -498,7 +508,7 @@ export default function Rewards() {
               </div>
             </div>
             <p className="text-sm text-muted-foreground">
-              ستصلك رسالة على بريدك الإلكتروني تحتوي على تفاصيل المكافأة
+              هذا سجل تجريبي لا يضمن توفير المكافأة أو تسليمها.
             </p>
             <Button variant="hero" className="w-full" onClick={closeSuccessDialog}>
               تمام!

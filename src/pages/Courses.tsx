@@ -501,8 +501,8 @@ export default function Courses() {
             </div>
             <div className="glass rounded-xl p-4 border-border/50">
               <Users className="w-6 h-6 text-success mb-2" />
-              <div className="text-2xl font-bold text-foreground">{courses.reduce((acc, c) => acc + (c.students_count || 0), 0).toLocaleString()}</div>
-              <div className="text-sm text-muted-foreground">طالب</div>
+              <div className="text-2xl font-bold text-foreground">غير مقاس</div>
+              <div className="text-sm text-muted-foreground">عدد الطلبة الفعلي</div>
             </div>
             <div className="glass rounded-xl p-4 border-border/50">
               <Award className="w-6 h-6 text-warning mb-2" />
@@ -774,7 +774,7 @@ export default function Courses() {
                         <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
                           <div className="flex items-center gap-1">
                             <Users className="w-4 h-4" />
-                            <span>{course.students_count || 0}</span>
+                            <span title="عدد التسجيلات في بيانات النموذج؛ ليس إحصاءً مؤكداً للطلبة">{course.students_count || 0} (نموذج)</span>
                           </div>
                           <div className="flex items-center gap-1">
                             <Clock className="w-4 h-4" />

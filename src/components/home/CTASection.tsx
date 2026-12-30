@@ -45,7 +45,7 @@ export function CTASection() {
           <div className="mt-12 flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-success" />
-              <span>500+ مبرمج نشط</span>
+              <span>مجتمع تقني قيد البناء</span>
             </div>
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-primary" />

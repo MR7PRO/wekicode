@@ -3,10 +3,10 @@ import { Wifi, Zap, Clock, Users, Coffee, Monitor, ArrowLeft } from "lucide-reac
 import { Link } from "react-router-dom";
 
 const amenities = [
-  { icon: Wifi, label: "إنترنت فائق السرعة", desc: "100 Mbps" },
-  { icon: Zap, label: "كهرباء 24/7", desc: "مولدات احتياطية" },
+  { icon: Wifi, label: "إنترنت فائق السرعة", desc: "سرعة مستهدفة" },
+  { icon: Zap, label: "كهرباء مستقرة", desc: "مولدات احتياطية" },
   { icon: Clock, label: "متاح طوال الأسبوع", desc: "8 ص - 10 م" },
-  { icon: Users, label: "مجتمع داعم", desc: "50+ مبرمج" },
+  { icon: Users, label: "مجتمع داعم", desc: "تواصل وتعاون" },
   { icon: Coffee, label: "مشروبات مجانية", desc: "قهوة وشاي" },
   { icon: Monitor, label: "أجهزة حديثة", desc: "شاشات وطاولات" },
 ];
@@ -38,8 +38,8 @@ export function WorkspaceSection() {
                   <Zap className="w-6 h-6 text-success-foreground" />
                 </div>
                 <div>
-                  <div className="text-lg font-bold text-foreground">كهرباء متوفرة</div>
-                  <div className="text-sm text-success">24/7 بدون انقطاع</div>
+                  <div className="text-lg font-bold text-foreground">كهرباء مستقرة</div>
+                  <div className="text-sm text-success">هدف مستقبلي</div>
                 </div>
               </div>
             </div>
@@ -59,8 +59,8 @@ export function WorkspaceSection() {
             </h2>
 
             <p className="text-muted-foreground text-lg mb-8 leading-relaxed">
-              في ظل الظروف الصعبة، نوفر لك بيئة عمل متكاملة مع كهرباء وإنترنت سريع. 
-              انضم لمجتمع المبرمجين واعمل في مساحة تحفز الإبداع والإنتاجية.
+              في ظل الظروف الصعبة، نطمح إلى توفير بيئة عمل متكاملة مع كهرباء وإنترنت سريع. 
+              نتصور مساحة تحفز الإبداع والإنتاجية عند توافر الشراكات والإمكانات.
             </p>
 
             {/* Amenities Grid */}
@@ -82,7 +82,7 @@ export function WorkspaceSection() {
             {/* CTA */}
             <Link to="/rewards">
               <Button variant="hero" size="lg">
-                احجز مكانك الآن
+                استكشف الخيارات
                 <ArrowLeft className="w-5 h-5" />
               </Button>
             </Link>

@@ -438,22 +438,22 @@ export default function Jobs() {
             <div className="glass rounded-xl p-4 border-border/50">
               <Briefcase className="w-6 h-6 text-primary mb-2" />
               <div className="text-2xl font-bold text-foreground">{jobs.length}</div>
-              <div className="text-sm text-muted-foreground">فرصة متاحة</div>
+              <div className="text-sm text-muted-foreground">فرص بالنموذج</div>
             </div>
             <div className="glass rounded-xl p-4 border-border/50">
               <DollarSign className="w-6 h-6 text-success mb-2" />
-              <div className="text-2xl font-bold text-foreground">$45K+</div>
-              <div className="text-sm text-muted-foreground">إجمالي المدفوعات</div>
+              <div className="text-2xl font-bold text-foreground">غير مفعّل</div>
+              <div className="text-sm text-muted-foreground">الدفع داخل المنصة</div>
             </div>
             <div className="glass rounded-xl p-4 border-border/50">
               <Users className="w-6 h-6 text-accent mb-2" />
-              <div className="text-2xl font-bold text-foreground">234</div>
-              <div className="text-sm text-muted-foreground">فريلانسر نشط</div>
+              <div className="text-2xl font-bold text-foreground">غير مقاس</div>
+              <div className="text-sm text-muted-foreground">المستقلون النشطون</div>
             </div>
             <div className="glass rounded-xl p-4 border-border/50">
               <CheckCircle className="w-6 h-6 text-warning mb-2" />
               <div className="text-2xl font-bold text-foreground">+50</div>
-              <div className="text-sm text-muted-foreground">نقاط لكل مشروع</div>
+              <div className="text-sm text-muted-foreground">نقاط المشروع (نموذج)</div>
             </div>
           </div>
 

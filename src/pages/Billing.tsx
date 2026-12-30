@@ -128,7 +128,7 @@ export default function Billing() {
               <span className="text-gradient-primary">وإدارة الاشتراكات</span>
             </h1>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              تتبع فواتيرك واشتراكاتك في شبكة وورك سبيس wekicode على مستوى محافظات قطاع غزة
+              استعرض نموذج الفواتير والاشتراكات لمساحات WekiCode المقترحة في غزة. لا يوجد دفع فعلي أو حجز مؤكد.
             </p>
           </div>
 
@@ -329,7 +329,7 @@ export default function Billing() {
                   <div className="flex items-center gap-2 mb-6">
                     <span className="px-3 py-1 rounded-full bg-success/10 text-success text-sm font-medium flex items-center gap-1">
                       <Clock className="w-3 h-3" />
-                      متاح 24/7
+                      نموذج توضيحي
                     </span>
                   </div>
 
