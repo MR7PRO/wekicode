@@ -433,29 +433,9 @@ export default function Jobs() {
             </Dialog>
           </div>
 
-          {/* Stats Cards */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-            <div className="glass rounded-xl p-4 border-border/50">
-              <Briefcase className="w-6 h-6 text-primary mb-2" />
-              <div className="text-2xl font-bold text-foreground">{jobs.length}</div>
-              <div className="text-sm text-muted-foreground">فرصة متاحة</div>
-            </div>
-            <div className="glass rounded-xl p-4 border-border/50">
-              <DollarSign className="w-6 h-6 text-success mb-2" />
-              <div className="text-2xl font-bold text-foreground">$45K+</div>
-              <div className="text-sm text-muted-foreground">إجمالي المدفوعات</div>
-            </div>
-            <div className="glass rounded-xl p-4 border-border/50">
-              <Users className="w-6 h-6 text-accent mb-2" />
-              <div className="text-2xl font-bold text-foreground">234</div>
-              <div className="text-sm text-muted-foreground">فريلانسر نشط</div>
-            </div>
-            <div className="glass rounded-xl p-4 border-border/50">
-              <CheckCircle className="w-6 h-6 text-warning mb-2" />
-              <div className="text-2xl font-bold text-foreground">+50</div>
-              <div className="text-sm text-muted-foreground">نقاط لكل مشروع</div>
-            </div>
-          </div>
+          <p className="mb-6 rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
+            تعرض هذه الصفحة مسارات وفرصاً قد تتضمن بيانات تجريبية؛ لا تمثل مدفوعات منفذة أو أعداد مستقلين نشطين، ولا تدير المنصة الدفع حالياً.
+          </p>
 
           {/* Search & Filter */}
           <div className="flex flex-col md:flex-row gap-4 mb-6">

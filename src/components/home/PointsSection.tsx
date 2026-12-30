@@ -5,10 +5,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import { computeLevelInfo } from "@/lib/leveling";
 
 const earnMethods = [
-  { icon: HelpCircle, label: "أجب على سؤال", points: "+10", color: "primary" },
-  { icon: CheckCircle, label: "أكمل مشروع", points: "+50", color: "success" },
-  { icon: BookOpen, label: "شارك مادة تعليمية", points: "+25", color: "accent" },
-  { icon: Star, label: "احصل على تقييم 5 نجوم", points: "+15", color: "warning" },
+  { icon: HelpCircle, label: "إجابة راجعها المجتمع", points: "بعد التحقق", color: "primary" },
+  { icon: CheckCircle, label: "اجتياز تقييم تعليمي", points: "بعد التحقق", color: "success" },
+  { icon: BookOpen, label: "مساهمة تعليمية مفيدة", points: "بعد المراجعة", color: "accent" },
+  { icon: Star, label: "الحضور والشارات", points: "تحفيز فقط", color: "warning" },
 ];
 
 export function PointsSection() {
@@ -23,7 +23,7 @@ export function PointsSection() {
 
   const displayPoints = user ? points : 1250;
   const ctaHref = user ? "/profile" : "/auth";
-  const ctaLabel = user ? "اعرض ملفي وأكمل المهام" : "ابدأ الآن لكسب النقاط";
+  const ctaLabel = user ? "اعرض ملفي وأكمل المهام" : "استكشف نظام التحفيز";
 
   return (
     <section className="py-24 bg-card relative overflow-hidden">
@@ -37,18 +37,17 @@ export function PointsSection() {
           <div>
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 border border-accent/30 mb-6">
               <Coins className="w-4 h-4 text-accent" />
-              <span className="text-sm font-medium text-accent">نظام المكافئات</span>
+              <span className="text-sm font-medium text-accent">نظام المكافآت</span>
             </div>
 
             <h2 className="text-3xl md:text-4xl font-bold mb-6">
               <span className="text-foreground">اكسب نقاطاً مع</span>
               <br />
-              <span className="text-gradient-accent">كل نشاط تقوم به</span>
+              <span className="text-gradient-accent">إنجازات موثّقة</span>
             </h2>
 
             <p className="text-muted-foreground text-lg mb-8 leading-relaxed">
-              نظام Gamification يحفزك على المشاركة والإنتاج. كل تفاعل يُحتسب —
-              من الإجابة على الأسئلة إلى إكمال المشاريع ومشاركة المعرفة.
+              التصور المقترح يكافئ التعلم والمساهمات المفيدة بعد التحقق منها. الحضور والسلاسل والشارات للتشجيع فقط، ولا تمنح نقاطاً قابلة للاستبدال. الاستبدال الفعلي معطل في نسخة العرض.
             </p>
 
             <div className="grid grid-cols-2 gap-4 mb-8">
@@ -90,7 +89,7 @@ export function PointsSection() {
                   {displayPoints.toLocaleString("en-US")}
                 </div>
                 <div className="text-muted-foreground">
-                  {user ? "نقاطك الحالية" : "مثال على نقاط مستخدم"}
+                  {user ? "رصيد العرض الحالي (قيد المراجعة)" : "بيانات توضيحية وليست رصيداً حقيقياً"}
                 </div>
               </div>
 
@@ -141,7 +140,7 @@ export function PointsSection() {
             </div>
 
             <div className="absolute -top-4 -right-4 w-20 h-20 rounded-xl bg-gradient-primary flex items-center justify-center shadow-glow animate-float">
-              <span className="text-2xl font-bold text-primary-foreground">+50</span>
+              <span className="text-2xl font-bold text-primary-foreground">★</span>
             </div>
             <div className="absolute -bottom-4 -left-4 w-16 h-16 rounded-lg bg-gradient-success flex items-center justify-center shadow-lg animate-float" style={{ animationDelay: "-2s" }}>
               <Star className="w-8 h-8 text-success-foreground" />

@@ -11,9 +11,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
-import { SubscriptionCustomizer } from "@/components/billing/SubscriptionCustomizer";
-import { PaymentMethodsCard } from "@/components/billing/PaymentMethodsCard";
-import { WorkspaceLocations } from "@/components/billing/WorkspaceLocations";
 
 interface WorkspaceService {
   id: string;
@@ -128,7 +125,7 @@ export default function Billing() {
               <span className="text-gradient-primary">وإدارة الاشتراكات</span>
             </h1>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              تتبع فواتيرك واشتراكاتك في شبكة وورك سبيس wekicode على مستوى محافظات قطاع غزة
+              معاينة أكاديمية لسجل الاشتراكات والفواتير. لا توجد خدمات حجز أو دفع فعلية في هذا الإصدار؛ يُرجى عدم إرسال أموال.
             </p>
           </div>
 
@@ -157,7 +154,7 @@ export default function Billing() {
                         </span>
                       </div>
                     </div>
-                    <SubscriptionCustomizer services={services} userId={user?.id} onComplete={fetchData} />
+                    <Button disabled variant="secondary">الاشتراك غير متاح</Button>
                   </div>
 
                   {subscription ? (
@@ -195,7 +192,7 @@ export default function Billing() {
                     <div className="text-center py-8">
                       <CreditCard className="w-12 h-12 mx-auto mb-3 text-muted-foreground opacity-50" />
                       <p className="text-muted-foreground mb-2">لا يوجد اشتراك نشط حالياً</p>
-                      <p className="text-sm text-muted-foreground">اضغط على "اشتراك جديد" لاختيار خطة مناسبة</p>
+                      <p className="text-sm text-muted-foreground">لا تتوفر اشتراكات جديدة في نسخة العرض</p>
                     </div>
                   )}
                 </div>
@@ -291,10 +288,10 @@ export default function Billing() {
               </div>
 
               {/* Payment methods + activation */}
-              <PaymentMethodsCard userId={user?.id} />
+              <p className="rounded-xl border border-border p-4 text-sm text-muted-foreground">طرق الدفع معطلة؛ لا تُرسل أي حوالات أو مستندات مالية.</p>
 
               {/* Workspace locations across Gaza Strip */}
-              <WorkspaceLocations />
+              <p className="text-sm text-muted-foreground">مواقع العمل الفعلية تتوقف على اتفاقيات مستقبلية.</p>
             </div>
 
             {/* Sidebar */}

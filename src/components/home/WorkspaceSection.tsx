@@ -3,12 +3,12 @@ import { Wifi, Zap, Clock, Users, Coffee, Monitor, ArrowLeft } from "lucide-reac
 import { Link } from "react-router-dom";
 
 const amenities = [
-  { icon: Wifi, label: "إنترنت فائق السرعة", desc: "100 Mbps" },
-  { icon: Zap, label: "كهرباء 24/7", desc: "مولدات احتياطية" },
-  { icon: Clock, label: "متاح طوال الأسبوع", desc: "8 ص - 10 م" },
-  { icon: Users, label: "مجتمع داعم", desc: "50+ مبرمج" },
-  { icon: Coffee, label: "مشروبات مجانية", desc: "قهوة وشاي" },
-  { icon: Monitor, label: "أجهزة حديثة", desc: "شاشات وطاولات" },
+  { icon: Wifi, label: "اتصال بالإنترنت", desc: "دعم مستقبلي" },
+  { icon: Zap, label: "دعم الكهرباء", desc: "تصور مستقبلي" },
+  { icon: Clock, label: "تنظيم أوقات العمل", desc: "بحسب الشركاء" },
+  { icon: Users, label: "مجتمع داعم", desc: "مجتمع تعلّم" },
+  { icon: Coffee, label: "خدمات مساندة", desc: "قهوة وشاي" },
+  { icon: Monitor, label: "تجهيزات العمل", desc: "شاشات وطاولات" },
 ];
 
 export function WorkspaceSection() {
@@ -38,8 +38,8 @@ export function WorkspaceSection() {
                   <Zap className="w-6 h-6 text-success-foreground" />
                 </div>
                 <div>
-                  <div className="text-lg font-bold text-foreground">كهرباء متوفرة</div>
-                  <div className="text-sm text-success">24/7 بدون انقطاع</div>
+                  <div className="text-lg font-bold text-foreground">خدمات مقترحة</div>
+                  <div className="text-sm text-success">غير متاحة للحجز حالياً</div>
                 </div>
               </div>
             </div>
@@ -53,14 +53,13 @@ export function WorkspaceSection() {
             </div>
 
             <h2 className="text-3xl md:text-4xl font-bold mb-6">
-              <span className="text-foreground">مساحة عمل</span>
+              <span className="text-foreground">تصور لمساحة عمل</span>
               <br />
               <span className="text-gradient-primary">مجهزة لإنتاجيتك</span>
             </h2>
 
             <p className="text-muted-foreground text-lg mb-8 leading-relaxed">
-              في ظل الظروف الصعبة، نوفر لك بيئة عمل متكاملة مع كهرباء وإنترنت سريع. 
-              انضم لمجتمع المبرمجين واعمل في مساحة تحفز الإبداع والإنتاجية.
+              نتطلع إلى دعم بيئة التعلم والعمل بالكهرباء والإنترنت عبر شراكات مستقبلية. هذه الواجهة تصور أكاديمي وليست عرضاً لخدمة قائمة أو حجز فعلي.
             </p>
 
             {/* Amenities Grid */}
@@ -82,7 +81,7 @@ export function WorkspaceSection() {
             {/* CTA */}
             <Link to="/rewards">
               <Button variant="hero" size="lg">
-                احجز مكانك الآن
+                استعرض المكافآت المقترحة
                 <ArrowLeft className="w-5 h-5" />
               </Button>
             </Link>

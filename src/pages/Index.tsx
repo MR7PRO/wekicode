@@ -9,7 +9,6 @@ import { HomeAnimator } from "@/components/home/HomeAnimator";
 import { GrowthGate } from "@/components/growth/GrowthGate";
 
 // Lazy load below-the-fold sections
-const PartnersSection = lazy(() => import("@/components/home/PartnersSection").then(m => ({ default: m.PartnersSection })));
 const FeaturesSection = lazy(() => import("@/components/home/FeaturesSection").then(m => ({ default: m.FeaturesSection })));
 const PlatformHighlights = lazy(() => import("@/components/home/PlatformHighlights").then(m => ({ default: m.PlatformHighlights })));
 const PointsSection = lazy(() => import("@/components/home/PointsSection").then(m => ({ default: m.PointsSection })));
@@ -50,9 +49,6 @@ const Index = memo(() => {
         <HomeAnimator />
         
         {/* Below-the-fold content is lazy loaded */}
-        <Suspense fallback={<SectionSkeleton />}>
-          <PartnersSection />
-        </Suspense>
         <Suspense fallback={<SectionSkeleton />}>
           <FeaturesSection />
         </Suspense>

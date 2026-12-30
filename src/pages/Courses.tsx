@@ -87,7 +87,7 @@ export default function Courses() {
   const [showFilters, setShowFilters] = useState(false);
   const [levelFilter, setLevelFilter] = useState<string>("all");
   const [priceFilter, setPriceFilter] = useState<string>("all");
-  const [sortBy, setSortBy] = useState<string>("popular");
+  const [sortBy, setSortBy] = useState<string>("newest");
   const [quizzes, setQuizzes] = useState<CourseQuiz[]>([]);
   const [activeQuiz, setActiveQuiz] = useState<{ id: string; title: string } | null>(null);
   const [showOnlyFavorites, setShowOnlyFavorites] = useState(false);
@@ -122,7 +122,7 @@ export default function Courses() {
     const { data, error } = await supabase
       .from('courses')
       .select('*')
-      .order('students_count', { ascending: false });
+      .order('created_at', { ascending: false });
 
     if (error) {
       console.error('Error fetching courses:', error);
@@ -250,7 +250,7 @@ export default function Courses() {
     
     toast({
       title: "تم التسجيل بنجاح! 🎉",
-      description: course.is_free ? "ستحصل على نقاط عند إكمال الدورة" : `تم خصم ${course.price} نقطة`,
+      description: course.is_free ? "تم التسجيل في الدورة" : `تم خصم ${course.price} نقطة`,
     });
   };
 
@@ -478,7 +478,7 @@ export default function Courses() {
                     ) : (
                       <>
                         <Send className="w-4 h-4" />
-                        نشر المحتوى (+25 نقاط)
+                        نشر المحتوى
                       </>
                     )}
                   </Button>
@@ -487,29 +487,9 @@ export default function Courses() {
             </Dialog>
           </div>
 
-          {/* Stats Cards */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-            <div className="glass rounded-xl p-4 border-border/50">
-              <BookOpen className="w-6 h-6 text-primary mb-2" />
-              <div className="text-2xl font-bold text-foreground">{courses.length}</div>
-              <div className="text-sm text-muted-foreground">دورة</div>
-            </div>
-            <div className="glass rounded-xl p-4 border-border/50">
-              <FileText className="w-6 h-6 text-accent mb-2" />
-              <div className="text-2xl font-bold text-foreground">{courses.filter(c => c.is_free).length}</div>
-              <div className="text-sm text-muted-foreground">دورة مجانية</div>
-            </div>
-            <div className="glass rounded-xl p-4 border-border/50">
-              <Users className="w-6 h-6 text-success mb-2" />
-              <div className="text-2xl font-bold text-foreground">{courses.reduce((acc, c) => acc + (c.students_count || 0), 0).toLocaleString()}</div>
-              <div className="text-sm text-muted-foreground">طالب</div>
-            </div>
-            <div className="glass rounded-xl p-4 border-border/50">
-              <Award className="w-6 h-6 text-warning mb-2" />
-              <div className="text-2xl font-bold text-foreground">+25</div>
-              <div className="text-sm text-muted-foreground">نقاط للمشاركة</div>
-            </div>
-          </div>
+          <p className="mb-6 rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
+            كتالوج أكاديمي يتضمن مواد تجريبية. لا تمثل المواد أعداد طلبة أو تقييمات معتمدة، وشهادات الإكمال ليست مؤهلات رسمية.
+          </p>
 
           {/* Search & Filter */}
           <div className="flex flex-col md:flex-row gap-4 mb-6">
@@ -582,8 +562,6 @@ export default function Courses() {
                   <label className="text-sm font-medium text-foreground mb-2 block">ترتيب حسب</label>
                   <div className="flex flex-wrap gap-2">
                     {[
-                      { value: "popular", label: "الأكثر شعبية" },
-                      { value: "rating", label: "الأعلى تقييماً" },
                       { value: "newest", label: "الأحدث" },
                       { value: "price_low", label: "الأقل سعراً" },
                       { value: "price_high", label: "الأعلى سعراً" },
@@ -603,9 +581,9 @@ export default function Courses() {
                   </div>
                 </div>
               </div>
-              {(levelFilter !== "all" || priceFilter !== "all" || sortBy !== "popular" || selectedCategory !== "الكل" || searchQuery) && (
+              {(levelFilter !== "all" || priceFilter !== "all" || sortBy !== "newest" || selectedCategory !== "الكل" || searchQuery) && (
                 <button
-                  onClick={() => { setLevelFilter("all"); setPriceFilter("all"); setSortBy("popular"); setSelectedCategory("الكل"); setSearchQuery(""); }}
+                  onClick={() => { setLevelFilter("all"); setPriceFilter("all"); setSortBy("newest"); setSelectedCategory("الكل"); setSearchQuery(""); }}
                   className="mt-3 px-4 py-1.5 rounded-lg text-xs font-medium bg-destructive/10 text-destructive hover:bg-destructive/20 transition-all flex items-center gap-1"
                 >
                   <X className="w-3 h-3" />
@@ -773,16 +751,8 @@ export default function Courses() {
                         {/* Stats */}
                         <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
                           <div className="flex items-center gap-1">
-                            <Users className="w-4 h-4" />
-                            <span>{course.students_count || 0}</span>
-                          </div>
-                          <div className="flex items-center gap-1">
                             <Clock className="w-4 h-4" />
                             <span>{course.duration || 'غير محدد'}</span>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <Star className="w-4 h-4 text-warning fill-warning" />
-                            <span>{course.rating || 0}</span>
                           </div>
                         </div>
 

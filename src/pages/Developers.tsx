@@ -139,30 +139,9 @@ export default function Developers() {
             </p>
           </div>
 
-          {/* Stats */}
-          <div className="grid grid-cols-3 gap-4 mb-8">
-            <div className="glass rounded-xl p-4 border-border/50 text-center">
-              <Users className="w-6 h-6 text-primary mx-auto mb-1" />
-              <div className="text-2xl font-bold text-foreground">
-                {developers.length}
-              </div>
-              <div className="text-xs text-muted-foreground">مبرمج</div>
-            </div>
-            <div className="glass rounded-xl p-4 border-border/50 text-center">
-              <Code2 className="w-6 h-6 text-accent mx-auto mb-1" />
-              <div className="text-2xl font-bold text-foreground">
-                {allSkills.length}
-              </div>
-              <div className="text-xs text-muted-foreground">مهارة</div>
-            </div>
-            <div className="glass rounded-xl p-4 border-border/50 text-center">
-              <MapPin className="w-6 h-6 text-success mx-auto mb-1" />
-              <div className="text-2xl font-bold text-foreground">
-                {allLocations.length}
-              </div>
-              <div className="text-xs text-muted-foreground">موقع</div>
-            </div>
-          </div>
+          <p className="mb-6 rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
+            ملفات عامة في نسخة العرض؛ قد تتضمن بيانات تجريبية ولا تمثل أعداد مطورين نشطين أو مهارات معتمدة.
+          </p>
 
           {/* Search & Filter */}
           <div className="flex flex-col md:flex-row gap-4 mb-6">
