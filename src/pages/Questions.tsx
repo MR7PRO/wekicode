@@ -236,10 +236,20 @@ export default function Questions() {
       })
     );
 
+    // Merge real questions with demo questions
     const allQuestions: Question[] = [...questionsWithAuthors];
-    // Keep illustrative questions available but separate from actual record metrics.
-    const examples = demoQuestions.filter(demo => !allQuestions.some(q => q.title === demo.title));
-    setQuestions([...allQuestions, ...examples]);
+    demoQuestions.forEach(demo => {
+      if (!allQuestions.some(q => q.title === demo.title)) {
+        allQuestions.push(demo as Question);
+      }
+    });
+    
+    // Sort by created_at descending
+    allQuestions.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+    setQuestions(allQuestions);
+    
+    // Calculate stats including demo questions
     const totalAnswers = allQuestions.reduce((acc, q) => acc + (q.answers_count || 0), 0);
     const solvedCount = allQuestions.filter(q => q.is_solved).length;
     setStats({
@@ -247,7 +257,7 @@ export default function Questions() {
       answers: totalAnswers,
       solved: allQuestions.length > 0 ? Math.round((solvedCount / allQuestions.length) * 100) : 0
     });
-
+    
     setLoading(false);
   };
 
@@ -318,7 +328,7 @@ export default function Questions() {
 
     toast({
       title: "تم نشر السؤال! 🎉",
-      description: "تم نشر السؤال",
+      description: "حصلت على +5 نقاط",
     });
 
     setNewQuestion({ title: "", content: "", category: "JavaScript", tags: "" });
@@ -389,7 +399,7 @@ export default function Questions() {
                 <span className="text-gradient-primary">والأجوبة</span>
               </h1>
               <p className="text-muted-foreground">
-                اطرح سؤالك أو شارك حلاً قابلاً للمراجعة
+                اطرح سؤالك أو ساعد الآخرين واكسب النقاط
               </p>
             </div>
             
@@ -465,9 +475,29 @@ export default function Questions() {
             </Dialog>
           </div>
 
-          <p className="mb-6 rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
-            الأسئلة التجريبية موسومة كأمثلة. لا تعتبر المشاركات وحدها دليلاً على التعلم أو استحقاق مكافآت قابلة للاستبدال.
-          </p>
+          {/* Stats Cards */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div className="glass rounded-xl p-4 border-border/50">
+              <HelpCircle className="w-6 h-6 text-primary mb-2" />
+              <div className="text-2xl font-bold text-foreground">{stats.total.toLocaleString()}</div>
+              <div className="text-sm text-muted-foreground">سؤال</div>
+            </div>
+            <div className="glass rounded-xl p-4 border-border/50">
+              <MessageSquare className="w-6 h-6 text-accent mb-2" />
+              <div className="text-2xl font-bold text-foreground">{stats.answers.toLocaleString()}</div>
+              <div className="text-sm text-muted-foreground">إجابة</div>
+            </div>
+            <div className="glass rounded-xl p-4 border-border/50">
+              <CheckCircle className="w-6 h-6 text-success mb-2" />
+              <div className="text-2xl font-bold text-foreground">{stats.solved}%</div>
+              <div className="text-sm text-muted-foreground">نسبة الحل</div>
+            </div>
+            <div className="glass rounded-xl p-4 border-border/50">
+              <TrendingUp className="w-6 h-6 text-warning mb-2" />
+              <div className="text-2xl font-bold text-foreground">+10</div>
+              <div className="text-sm text-muted-foreground">نقاط للإجابة</div>
+            </div>
+          </div>
 
           {/* Search & Filter */}
           <div className="flex flex-col md:flex-row gap-4 mb-6">

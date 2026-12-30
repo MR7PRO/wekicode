@@ -30,8 +30,8 @@ const roles: {
     key: "student",
     title: "للطلاب",
     icon: GraduationCap,
-    description: "استكشف مسارات التعلم وطبّق مهاراتك في مشاريع تدريبية",
-    features: ["مشاريع تدريبية", "مسارات تعلم", "تقدم وإنجازات", "شهادات إكمال غير معتمدة"],
+    description: "ابدأ مسيرتك المهنية واكسب خبرة عملية من خلال مشاريع حقيقية",
+    features: ["مشاريع تدريبية مجانية", "مسارات تعلم مخصصة", "نقاط إضافية للطلاب", "شهادات إكمال"],
     cta: "انضم كطالب",
     popular: false,
   },
@@ -39,8 +39,8 @@ const roles: {
     key: "freelancer",
     title: "للمستقلين",
     icon: Laptop,
-    description: "استكشف فرص العمل واعرض مهاراتك وخدماتك",
-    features: ["ملف مهني", "طلبات مشاريع", "تقييمات بعد إكمال الطلب التجريبي", "تواصل داخل المنصة"],
+    description: "اعثر على عملاء جدد وزد دخلك من خلال مشاريع متنوعة ومربحة",
+    features: ["فرص عمل حر", "توثيق الطلبات", "تقييمات شفافة", "دعم مجتمعي"],
     cta: "ابدأ العمل الحر",
     popular: true,
   },
@@ -49,7 +49,7 @@ const roles: {
     title: "للشركات",
     icon: Building2,
     description: "اعثر على أفضل المواهب البرمجية واستقطب الخبرات المناسبة لمشاريعك",
-    features: ["استكشاف المهارات", "طلبات المشاريع", "التواصل مع المطورين", "متابعة الطلبات"],
+    features: ["قاعدة مواهب متخصصة", "أدوات إدارة متقدمة", "ضمان جودة العمل", "خصومات للمشاريع الكبيرة"],
     cta: "ابدأ التوظيف",
     popular: false,
   },
@@ -133,7 +133,7 @@ export function RolesSection() {
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-primary text-primary-foreground text-xs font-bold">
                       <Star className="w-3 h-3" />
-                      مسار مهني
+                      الأكثر شعبية
                     </span>
                   </div>
                 )}

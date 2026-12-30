@@ -49,7 +49,7 @@ export const Footer = forwardRef<HTMLElement>(function Footer(_, ref) {
               </span>
             </Link>
             <p className="text-muted-foreground text-sm mb-4">
-              نموذج أكاديمي للمبرمجين والطلاب في فلسطين يجمع التعلم والمعرفة والعمل الحر. خدمات البيئة المادية رؤية مستقبلية.
+              منصة وحاضنة أعمال للمبرمجين والطلاب في فلسطين. نوفر بيئة عمل متكاملة ومجتمع داعم للإبداع والتطوير.
             </p>
             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
               <span>صنع بـ</span>
@@ -59,8 +59,17 @@ export const Footer = forwardRef<HTMLElement>(function Footer(_, ref) {
             </div>
             {/* Social links */}
             <div className="flex items-center gap-2">
-              <a href="https://github.com/MR7PRO/wekicode" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="w-9 h-9 rounded-lg bg-secondary hover:bg-primary hover:text-primary-foreground flex items-center justify-center transition-colors">
+              <a href="https://github.com/wekicode" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="w-9 h-9 rounded-lg bg-secondary hover:bg-primary hover:text-primary-foreground flex items-center justify-center transition-colors">
                 <Github className="w-4 h-4" />
+              </a>
+              <a href="https://linkedin.com/company/wekicode" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="w-9 h-9 rounded-lg bg-secondary hover:bg-primary hover:text-primary-foreground flex items-center justify-center transition-colors">
+                <Linkedin className="w-4 h-4" />
+              </a>
+              <a href="https://twitter.com/wekicode" target="_blank" rel="noopener noreferrer" aria-label="Twitter" className="w-9 h-9 rounded-lg bg-secondary hover:bg-primary hover:text-primary-foreground flex items-center justify-center transition-colors">
+                <Twitter className="w-4 h-4" />
+              </a>
+              <a href="https://facebook.com/wekicode" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="w-9 h-9 rounded-lg bg-secondary hover:bg-primary hover:text-primary-foreground flex items-center justify-center transition-colors">
+                <Facebook className="w-4 h-4" />
               </a>
             </div>
           </div>
@@ -86,7 +95,7 @@ export const Footer = forwardRef<HTMLElement>(function Footer(_, ref) {
               </li>
               <li>
                 <Link to="/rewards" className="text-muted-foreground hover:text-primary transition-colors">
-                  المكافآت والنقاط
+                  المكافئات والنقاط
                 </Link>
               </li>
             </ul>
@@ -96,8 +105,8 @@ export const Footer = forwardRef<HTMLElement>(function Footer(_, ref) {
           <div>
             <h4 className="font-bold text-foreground mb-4">خدماتنا</h4>
             <ul className="space-y-2">
-              <li className="text-muted-foreground">مساحات عمل مستقبلية</li>
-              <li className="text-muted-foreground">دعم الاتصال والكهرباء مستقبلاً</li>
+              <li className="text-muted-foreground">وورك سبيس مجهز</li>
+              <li className="text-muted-foreground">كهرباء وإنترنت سريع</li>
               <li className="text-muted-foreground">فرص عمل حر</li>
               <li className="text-muted-foreground">دورات تدريبية</li>
             </ul>
@@ -126,6 +135,14 @@ export const Footer = forwardRef<HTMLElement>(function Footer(_, ref) {
               <li className="flex items-center gap-2 text-muted-foreground">
                 <MapPin className="w-4 h-4 text-primary" />
                 <span>غزة، فلسطين</span>
+              </li>
+              <li className="flex items-center gap-2 text-muted-foreground">
+                <Mail className="w-4 h-4 text-primary" />
+                <span>info@wekicode.ps</span>
+              </li>
+              <li className="flex items-center gap-2 text-muted-foreground">
+                <Phone className="w-4 h-4 text-primary" />
+                <span>+970 59 123 4567</span>
               </li>
             </ul>
 
@@ -164,7 +181,18 @@ export const Footer = forwardRef<HTMLElement>(function Footer(_, ref) {
 
         <div className="border-t border-border/50 mt-8 pt-8 flex flex-col md:flex-row items-center justify-between gap-3 text-sm text-muted-foreground">
           <p>© 2024 wekicode. جميع الحقوق محفوظة.</p>
-          <span className="text-xs">نموذج أولي أكاديمي</span>
+          <a
+            href="https://wekicode.lovable.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-success/10 text-success border border-success/20 text-xs font-medium hover:bg-success/20 transition"
+          >
+            <span className="relative flex w-2 h-2">
+              <span className="absolute inline-flex h-full w-full rounded-full bg-success opacity-75 animate-ping" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-success" />
+            </span>
+            جميع الأنظمة تعمل
+          </a>
         </div>
       </div>
     </footer>

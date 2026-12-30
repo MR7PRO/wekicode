@@ -20,12 +20,15 @@ import {
   Loader2
 } from "lucide-react";
 import { useState, useEffect } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { toast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { DailyCheckinCalendar } from "@/components/rewards/DailyCheckin";
+import { WeeklyChallenges } from "@/components/rewards/WeeklyChallenges";
 
-const categories = ["الكل", "اشتراكات", "خدمات", "هدايا", "أجهزة"];
+const categories = ["الكل", "اشتراكات", "قسائم مالية", "خدمات", "هدايا", "أجهزة"];
 
 // Icon mapping for rewards
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -70,12 +73,19 @@ interface Redemption {
   reward?: Reward;
 }
 
+// Cash-out is excluded from the academic flow; non-cash demo requests remain available.
+const isFutureCashReward = (reward: Reward) => reward.category === "قسائم مالية" || /قسيمة مالية|رصيد نقدي|تحويل إلى حساب|حسابك البنكي|سحب نقدي|cash.out|bank transfer/i.test(reward.title + " " + reward.description);
+
 export default function Rewards() {
-  const { user, profile } = useAuth();
+  const { user, profile, refreshProfile } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState("الكل");
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [myRedemptions, setMyRedemptions] = useState<Redemption[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedReward, setSelectedReward] = useState<Reward | null>(null);
+  const [isRedeeming, setIsRedeeming] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [lastRedeemed, setLastRedeemed] = useState<Reward | null>(null);
 
   const userPoints = profile?.points || 0;
 
@@ -83,8 +93,6 @@ export default function Rewards() {
     fetchRewards();
     if (user) {
       fetchRedemptions();
-    } else {
-      setMyRedemptions([]);
     }
   }, [user]);
 
@@ -102,7 +110,7 @@ export default function Rewards() {
       return;
     }
 
-    setRewards((data || []).filter(r => categories.includes(r.category) && r.category !== "الكل" && !/(قسيم[ةه] مالي|رصيد نقدي|تحويل|سحب|حساب بنكي|cash|bank|\$)/i.test(`${r.title} ${r.description}`)));
+    setRewards(data || []);
     setLoading(false);
   };
 
@@ -129,6 +137,100 @@ export default function Rewards() {
   const filteredRewards = rewards.filter(r => 
     selectedCategory === "الكل" || r.category === selectedCategory
   );
+
+  const handleRedeem = async (reward: Reward) => {
+    if (isFutureCashReward(reward)) {
+      toast({ title: "خيار مستقبلي", description: "الاستبدال النقدي والتحويل البنكي خارج نطاق النسخة الأكاديمية.", variant: "destructive" });
+      return;
+    }
+    if (!user) {
+      toast({
+        title: "يجب تسجيل الدخول",
+        description: "قم بتسجيل الدخول لاستبدال المكافئات",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Refresh profile first to get latest points
+    await refreshProfile();
+    
+    // Get fresh points from database
+    const { data: freshProfile } = await supabase
+      .from('profiles')
+      .select('points')
+      .eq('user_id', user.id)
+      .single();
+    
+    const currentPoints = freshProfile?.points ?? 0;
+
+    if (currentPoints < reward.points_cost) {
+      toast({
+        title: "نقاط غير كافية",
+        description: `لديك ${currentPoints} نقطة وتحتاج ${reward.points_cost} نقطة. تحتاج ${reward.points_cost - currentPoints} نقطة إضافية`,
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (reward.stock !== null && reward.stock <= 0) {
+      toast({
+        title: "نفذت الكمية",
+        description: "هذه المكافأة غير متوفرة حالياً",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setSelectedReward(reward);
+    setIsRedeeming(true);
+
+    // Generate redemption code
+    const redemptionCode = `RD-${Date.now().toString().slice(-6)}`;
+
+    const { error } = await supabase
+      .from('reward_redemptions')
+      .insert({
+        user_id: user.id,
+        reward_id: reward.id,
+        points_spent: reward.points_cost,
+        redemption_code: redemptionCode,
+        status: 'pending'
+      });
+
+    if (error) {
+      // Check if it's an insufficient points error from the trigger
+      if (error.message?.includes('Insufficient points')) {
+        toast({
+          title: "نقاط غير كافية",
+          description: "ليس لديك نقاط كافية لهذه المكافأة",
+          variant: "destructive"
+        });
+      } else {
+        toast({
+          title: "خطأ",
+          description: "حدث خطأ أثناء الاستبدال",
+          variant: "destructive"
+        });
+      }
+      setIsRedeeming(false);
+      return;
+    }
+
+    // Refresh data
+    await fetchRedemptions();
+    await fetchRewards();
+    await refreshProfile(); // Refresh profile to get updated points
+
+    setIsRedeeming(false);
+    setLastRedeemed(reward);
+    setShowSuccess(true);
+  };
+  const closeSuccessDialog = () => {
+    setShowSuccess(false);
+    setSelectedReward(null);
+    setLastRedeemed(null);
+  };
 
   const getIcon = (iconName: string | null) => {
     if (!iconName) return Gift;
@@ -164,12 +266,12 @@ export default function Rewards() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
             <div>
               <h1 className="text-3xl md:text-4xl font-bold mb-2">
-                <span className="text-foreground">المكافآت</span>
+                <span className="text-foreground">المكافئات</span>
                 {" "}
                 <span className="text-gradient-accent">والجوائز</span>
               </h1>
               <p className="text-muted-foreground">
-                كتالوج أمثلة غير نقدية في النموذج الأكاديمي. الاستبدال الفعلي غير متاح حتى التحقق من قواعد الخادم واتفاقيات الشركاء.
+                استكشف المكافآت وطلبات الاستبدال التجريبية؛ لا يوجد سحب نقدي أو تحويل بنكي.
               </p>
             </div>
             
@@ -180,7 +282,7 @@ export default function Rewards() {
                   <Coins className="w-8 h-8 text-accent-foreground" />
                 </div>
                 <div>
-                  <div className="text-sm text-muted-foreground">رصيد العرض (قيد المراجعة)</div>
+                  <div className="text-sm text-muted-foreground">رصيدك الحالي</div>
                   <div className="text-3xl font-black text-gradient-accent">{userPoints.toLocaleString()}</div>
                   <div className="text-xs text-muted-foreground">نقطة</div>
                 </div>
@@ -188,14 +290,39 @@ export default function Rewards() {
             </div>
           </div>
 
-          <section className="glass rounded-2xl p-6 border-border/50 mb-8">
-            <h2 className="text-xl font-bold mb-3">كيف تُحتسب النقاط؟</h2>
-            <p className="text-muted-foreground">النظام الأكاديمي المقترح يمنح نقاطاً بعد اجتياز تقييم أو اعتماد مساهمة مفيدة. الحضور والسلاسل والشارات للمتابعة فقط؛ المكافآت غير النقدية أمثلة وليست التزاماً بالتوفير.</p>
-          </section>
+          <p className="text-sm text-muted-foreground mb-6">الحضور والسلاسل والتحديات باقية للتحفيز. القواعد والأرصدة المعروضة تخص النموذج الأولي؛ في النسخة الأكاديمية المستهدفة، يلزم إثبات تعلم أو مساهمة مفيدة قبل منح رصيد مؤهل للاستبدال. الاستبدال الحالي تجربة وظيفية وليس وعداً بتسليم فعلي.</p>
+
+          {/* How to Earn */}
+          <div className="glass rounded-2xl p-6 border-border/50 mb-8">
+            <h2 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
+              <Gift className="w-6 h-6 text-primary" />
+              كيف تكسب النقاط؟
+            </h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="p-4 rounded-xl bg-secondary/50 text-center">
+                <div className="text-2xl font-bold text-gradient-primary mb-1">+10</div>
+                <div className="text-sm text-muted-foreground">لكل إجابة</div>
+              </div>
+              <div className="p-4 rounded-xl bg-secondary/50 text-center">
+                <div className="text-2xl font-bold text-gradient-accent mb-1">+5</div>
+                <div className="text-sm text-muted-foreground">لكل سؤال</div>
+              </div>
+              <div className="p-4 rounded-xl bg-secondary/50 text-center">
+                <div className="text-2xl font-bold text-gradient-primary mb-1">+25</div>
+                <div className="text-sm text-muted-foreground">لكل محتوى تعليمي</div>
+              </div>
+              <div className="p-4 rounded-xl bg-secondary/50 text-center">
+                <div className="text-2xl font-bold text-gradient-accent mb-1">+50</div>
+                <div className="text-sm text-muted-foreground">لكل مشروع</div>
+              </div>
+            </div>
+          </div>
+
           {/* Daily Check-in Calendar */}
           <DailyCheckinCalendar />
 
-          {/* Reward-bearing weekly challenges paused pending server verification. */}
+          {/* Weekly Challenges */}
+          <WeeklyChallenges />
 
           {/* Categories */}
           <div className="flex flex-wrap gap-2 mb-8">
@@ -225,7 +352,8 @@ export default function Rewards() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
                 {filteredRewards.map((reward) => {
                   const Icon = getIcon(reward.image_url);
-
+                  const futureCash = isFutureCashReward(reward);
+                  const canRedeem = !futureCash && userPoints >= reward.points_cost && (reward.stock === null || reward.stock > 0);
                   const colors = getColorClass(reward.category);
 
                   return (
@@ -269,8 +397,31 @@ export default function Rewards() {
                         )}
                       </div>
 
-                      <Button variant="secondary" size="sm" className="w-full" disabled>
-                        معاينة فقط — الاستبدال معلّق
+                      <Button 
+                        variant={canRedeem ? "hero" : "secondary"} 
+                        size="sm" 
+                        className="w-full"
+                        disabled={!canRedeem || isRedeeming}
+                        onClick={() => handleRedeem(reward)}
+                      >
+                        {futureCash ? "مستقبلية — غير متاحة نقدياً" : isRedeeming && selectedReward?.id === reward.id ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            جاري الاستبدال...
+                          </>
+                        ) : canRedeem ? (
+                          <>
+                            <ShoppingBag className="w-4 h-4" />
+                            استبدال تجريبي
+                          </>
+                        ) : reward.stock !== null && reward.stock === 0 ? (
+                          "نفذت الكمية"
+                        ) : (
+                          <>
+                            <Clock className="w-4 h-4" />
+                            نقاط غير كافية
+                          </>
+                        )}
                       </Button>
                     </motion.div>
                   );
@@ -288,10 +439,9 @@ export default function Rewards() {
               <div className="glass rounded-2xl p-6 border-border/50">
                 <h2 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
                   <CheckCircle className="w-6 h-6 text-success" />
-                  سجل الاستبدالات السابقة ({myRedemptions.length})
+                  سجل الاستبدالات ({myRedemptions.length})
                 </h2>
                 
-                <p className="text-xs text-muted-foreground mb-4">السجلات السابقة لا تعني أن المكافآت متاحة أو أن خدمة الدفع مفعلة.</p>
                 {myRedemptions.length > 0 ? (
                   <div className="space-y-3">
                     {myRedemptions.map((item) => (
@@ -333,7 +483,39 @@ export default function Rewards() {
       </main>
 
       {/* Success Dialog */}
-
+      <Dialog open={showSuccess} onOpenChange={closeSuccessDialog}>
+        <DialogContent className="sm:max-w-[400px] text-center">
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ type: "spring", duration: 0.5 }}
+            className="mx-auto w-20 h-20 rounded-full bg-success/20 flex items-center justify-center mb-4"
+          >
+            <PartyPopper className="w-10 h-10 text-success" />
+          </motion.div>
+          <DialogHeader>
+            <DialogTitle className="text-2xl text-center">تهانينا! 🎉</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <p className="text-muted-foreground">
+              تم تسجيل طلب تجريبي لاستبدال <span className="text-foreground font-bold">{lastRedeemed?.title}</span>.
+            </p>
+            <div className="p-4 rounded-xl bg-secondary/50">
+              <div className="text-sm text-muted-foreground mb-1">تم خصم</div>
+              <div className="text-2xl font-bold text-gradient-accent flex items-center justify-center gap-2">
+                <Coins className="w-6 h-6 text-accent" />
+                {lastRedeemed?.points_cost} نقطة
+              </div>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              هذا سجل تجريبي لا يضمن توفير المكافأة أو تسليمها.
+            </p>
+            <Button variant="hero" className="w-full" onClick={closeSuccessDialog}>
+              تمام!
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Footer />
     </div>

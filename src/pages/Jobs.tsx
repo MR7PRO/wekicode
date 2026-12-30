@@ -433,9 +433,29 @@ export default function Jobs() {
             </Dialog>
           </div>
 
-          <p className="mb-6 rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
-            تعرض هذه الصفحة مسارات وفرصاً قد تتضمن بيانات تجريبية؛ لا تمثل مدفوعات منفذة أو أعداد مستقلين نشطين، ولا تدير المنصة الدفع حالياً.
-          </p>
+          {/* Stats Cards */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div className="glass rounded-xl p-4 border-border/50">
+              <Briefcase className="w-6 h-6 text-primary mb-2" />
+              <div className="text-2xl font-bold text-foreground">{jobs.length}</div>
+              <div className="text-sm text-muted-foreground">فرص بالنموذج</div>
+            </div>
+            <div className="glass rounded-xl p-4 border-border/50">
+              <DollarSign className="w-6 h-6 text-success mb-2" />
+              <div className="text-2xl font-bold text-foreground">غير مفعّل</div>
+              <div className="text-sm text-muted-foreground">الدفع داخل المنصة</div>
+            </div>
+            <div className="glass rounded-xl p-4 border-border/50">
+              <Users className="w-6 h-6 text-accent mb-2" />
+              <div className="text-2xl font-bold text-foreground">غير مقاس</div>
+              <div className="text-sm text-muted-foreground">المستقلون النشطون</div>
+            </div>
+            <div className="glass rounded-xl p-4 border-border/50">
+              <CheckCircle className="w-6 h-6 text-warning mb-2" />
+              <div className="text-2xl font-bold text-foreground">+50</div>
+              <div className="text-sm text-muted-foreground">نقاط المشروع (نموذج)</div>
+            </div>
+          </div>
 
           {/* Search & Filter */}
           <div className="flex flex-col md:flex-row gap-4 mb-6">

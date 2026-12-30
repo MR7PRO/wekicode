@@ -1,15 +1,14 @@
-# Academic preview: acceptance and integrity
-Date: 2026-12-30
+# Academic review: precise scope correction (2026-12-30)
+The supervisor asked how the platform prevents earning redeemable points without real learning. He did not ask to remove check-ins, streaks, weekly challenges, reward requests, subscription customization, navigation or statistics cards. This revision restores these prototype flows, including existing point-award code, and distinguishes their current demonstration rules from the proposed academic acceptance rules.
 
-This change adjusts presentation only; existing production data and SQL are unchanged. 
-The prototype is not evidence of registered partnerships, paid transactions or actual enrolment population. The public-facing partner strip, unverifiable headline counters and payment solicitation have been removed. Non-cash reward examples remain visibly illustrative. Daily check-in and reward redemption controls are paused, not claimed to be secure server-side.
+## Supervisor-requested changes
+- Remove the unapproved university/telecom partnership strip. No endorsement is asserted.
+- Keep stats cards; replace the unsupported $45K/234 and total student population claims with explicit not measured/not enabled states. Other prototype record counts are not verified users.
+- Exclude cash-out and bank transfer from academic redemption, mark cash catalogue ideas future-only, retain non-cash demonstration requests. No actual rewards, workspace or payment fulfillment is promised.
+- Keep the billing and subscription demo including customization and invoice records; payment methods are illustrative, without real remittance instructions.
+- Preserve the demo check-in, streak, weekly challenge and non-cash redemption controls. Existing demo balances and database policy have not been modified.
 
-## Before enabling new reward transactions
-- Establish an isolated staging database using the repository's RLS gate and disposable fixtures. Do not run these tests against production.
-- Separate non-redeemable engagement (check-in, streak, badge, activity score) from redeemable learning/contribution credit; do not silently reclassify historical balances.
-- Change daily check-in validation and award functions together: track attendance and badges with no redeemable balance mutation. Remove streak bonuses from the redeemable ledger. Review weekly challenge, enrolment, article, answer, quiz and project award paths for equivalent policy.
-- Authorize verified completed assessments and useful reviewed contributions on the server. Reject failed/repeated assessments, self-approval, direct forged point writes, repeated event IDs, and unauthenticated requests.
-- Verify atomic/idempotent balance and stock on concurrent redemption; deny cash, transfer, cash-out, unapproved catalogs and client-supplied cost. Keep redeemable transactions disabled until acceptance.
-- Validate read access, public-profile opt-in, private histories, audit records, interruption/reconnection and duplicate retry scenarios. Existing data is not altered without a separately reviewed migration plan.
-- Run typecheck, unit, browser and isolated RLS/concurrency tests; report measured results rather than implying success. A peer reviewer approves the acceptance evidence before production activation.
-- Regenerate appendix screenshots after deployment and remove identifiers, numeric demo metrics and any apparent unapproved endorsement; use captions distinguishing prototype from verified operation.
+## Proposed answer to the supervisor (final academic development)
+Distinguish engagement recognition (attendance, streaks, badges, voluntary challenges) from credits eligible for redemption. A passed server-validated assessment or a reviewed useful contribution earns eligible credit once. Weekly challenges may qualify only when the underlying action provides verified evidence. No credit from mere visits, check-ins, repetition, unverified likes or self-approval. Establish an event identity, eligibility and thresholds, audited atomic balance and stock, limits, suspicious-activity review, and validated server-side controls. Test failed quizzes, duplicate/replayed submissions, concurrent updates, self-approval and insufficient balance in a disposable staging environment. Do not silently reclassify historical points or alter production data. These criteria are proposed, not implemented by this UI-only PR. Cash-out remains out of scope; non-cash fulfilment depends on agreements and resources.
+
+The cash restriction in this PR is a UI guard only, not server enforcement. Existing demo awards and redemptions remain functioning as before; don't present demo interactions as proof of validated learning or real delivery. Deployment and independent acceptance tests remain to be verified.

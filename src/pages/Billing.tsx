@@ -11,6 +11,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
+import { SubscriptionCustomizer } from "@/components/billing/SubscriptionCustomizer";
+import { PaymentMethodsCard } from "@/components/billing/PaymentMethodsCard";
+import { WorkspaceLocations } from "@/components/billing/WorkspaceLocations";
 
 interface WorkspaceService {
   id: string;
@@ -125,7 +128,7 @@ export default function Billing() {
               <span className="text-gradient-primary">وإدارة الاشتراكات</span>
             </h1>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              معاينة أكاديمية لسجل الاشتراكات والفواتير. لا توجد خدمات حجز أو دفع فعلية في هذا الإصدار؛ يُرجى عدم إرسال أموال.
+              استعرض نموذج الفواتير والاشتراكات لمساحات WekiCode المقترحة في غزة. لا يوجد دفع فعلي أو حجز مؤكد.
             </p>
           </div>
 
@@ -154,7 +157,7 @@ export default function Billing() {
                         </span>
                       </div>
                     </div>
-                    <Button disabled variant="secondary">الاشتراك غير متاح</Button>
+                    <SubscriptionCustomizer services={services} userId={user?.id} onComplete={fetchData} />
                   </div>
 
                   {subscription ? (
@@ -192,7 +195,7 @@ export default function Billing() {
                     <div className="text-center py-8">
                       <CreditCard className="w-12 h-12 mx-auto mb-3 text-muted-foreground opacity-50" />
                       <p className="text-muted-foreground mb-2">لا يوجد اشتراك نشط حالياً</p>
-                      <p className="text-sm text-muted-foreground">لا تتوفر اشتراكات جديدة في نسخة العرض</p>
+                      <p className="text-sm text-muted-foreground">اضغط على "اشتراك جديد" لاختيار خطة مناسبة</p>
                     </div>
                   )}
                 </div>
@@ -288,10 +291,10 @@ export default function Billing() {
               </div>
 
               {/* Payment methods + activation */}
-              <p className="rounded-xl border border-border p-4 text-sm text-muted-foreground">طرق الدفع معطلة؛ لا تُرسل أي حوالات أو مستندات مالية.</p>
+              <PaymentMethodsCard userId={user?.id} />
 
               {/* Workspace locations across Gaza Strip */}
-              <p className="text-sm text-muted-foreground">مواقع العمل الفعلية تتوقف على اتفاقيات مستقبلية.</p>
+              <WorkspaceLocations />
             </div>
 
             {/* Sidebar */}
@@ -326,7 +329,7 @@ export default function Billing() {
                   <div className="flex items-center gap-2 mb-6">
                     <span className="px-3 py-1 rounded-full bg-success/10 text-success text-sm font-medium flex items-center gap-1">
                       <Clock className="w-3 h-3" />
-                      متاح 24/7
+                      نموذج توضيحي
                     </span>
                   </div>
 

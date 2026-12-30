@@ -401,11 +401,11 @@ export default function Auth() {
               <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
                 <div className="flex items-center gap-1">
                   <Sparkles className="w-3 h-3 text-accent" />
-                  <span>تحفيز التعلم والمساهمات المفيدة</span>
+                  <span>نقاط لكل تفاعل</span>
                 </div>
                 <div className="flex items-center gap-1">
                   <Sparkles className="w-3 h-3 text-accent" />
-                  <span>استعراض فرص العمل الحر</span>
+                  <span>فرص عمل حقيقية</span>
                 </div>
                 <div className="flex items-center gap-1">
                   <Sparkles className="w-3 h-3 text-accent" />
@@ -413,7 +413,7 @@ export default function Auth() {
                 </div>
                 <div className="flex items-center gap-1">
                   <Sparkles className="w-3 h-3 text-accent" />
-                  <span>أمثلة لمكافآت مستقبلية</span>
+                  <span>مكافآت وجوائز</span>
                 </div>
               </div>
             </div>

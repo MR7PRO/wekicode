@@ -78,7 +78,7 @@ export async function createSubscriptionWithInvoice(params: {
   }));
   await supabase.from("invoice_services").insert(lineItems);
 
-  toast({ title: "تم إنشاء الاشتراك والفاتورة بنجاح! 🎉", description: "أرسل صورة إشعار التحويل عبر الواتساب لتفعيل الاشتراك." });
+  toast({ title: "تم إنشاء سجل اشتراك وفاتورة تجريبيين", description: "لا ترسل أموالاً؛ هذا السجل لا يمثل اشتراكاً فعلياً." });
   return true;
 }
 
@@ -263,7 +263,7 @@ export function SubscriptionCustomizer({
           </div>
           <Button onClick={handleSubmit} disabled={!basePlan || submitting}>
             {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-            تأكيد الاشتراك
+            تأكيد الاشتراك التجريبي
           </Button>
         </DialogFooter>
       </DialogContent>

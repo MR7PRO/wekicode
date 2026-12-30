@@ -26,7 +26,7 @@ export function CTASection() {
 
           <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
             سجّل الآن وابدأ رحلتك مع مجتمع من المبرمجين والمبدعين. 
-            استكشف التعلم والعمل الحر ونظام التحفيز في النموذج الأكاديمي.
+            تعلم، اعمل، واكسب النقاط في منصة واحدة.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

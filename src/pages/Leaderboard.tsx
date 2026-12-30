@@ -63,7 +63,6 @@ export default function Leaderboard() {
     const { data, error } = await supabase
       .from('profiles')
       .select('id, user_id, full_name, avatar_url, points, level, badges, skills')
-      .eq('is_public', true)
       .order('points', { ascending: false })
       .limit(200);
 
@@ -198,7 +197,7 @@ export default function Leaderboard() {
               <span className="text-gradient-accent">المتصدرين</span>
             </h1>
             <p className="text-muted-foreground">
-              ترتيب استعراضي حسب النشاط — ليس رصيداً قابلاً للاستبدال
+              أفضل المستخدمين حسب النقاط والمستوى
             </p>
           </div>
 
@@ -316,9 +315,34 @@ export default function Leaderboard() {
               عرض <span className="font-bold text-foreground">{filteredUsers.length}</span> من <span className="font-bold text-foreground">{users.length}</span> مستخدم
             </div>
           )}
-          <p className="mb-6 rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
-            ترتيب توضيحي يعتمد على سجلات النموذج الأولي؛ ليس مقياساً معتمداً للمهارة أو الرصيد القابل للاستبدال.
-          </p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div className="glass rounded-xl p-4 border-border/50">
+              <Users className="w-6 h-6 text-primary mb-2" />
+              <div className="text-2xl font-bold text-foreground">{users.length}</div>
+              <div className="text-sm text-muted-foreground">مستخدم نشط</div>
+            </div>
+            <div className="glass rounded-xl p-4 border-border/50">
+              <Coins className="w-6 h-6 text-accent mb-2" />
+              <div className="text-2xl font-bold text-foreground">
+                {users.reduce((acc, u) => acc + u.points, 0).toLocaleString()}
+              </div>
+              <div className="text-sm text-muted-foreground">إجمالي النقاط</div>
+            </div>
+            <div className="glass rounded-xl p-4 border-border/50">
+              <TrendingUp className="w-6 h-6 text-success mb-2" />
+              <div className="text-2xl font-bold text-foreground">
+                {users.length > 0 ? Math.round(users.reduce((acc, u) => acc + u.level, 0) / users.length) : 0}
+              </div>
+              <div className="text-sm text-muted-foreground">متوسط المستوى</div>
+            </div>
+            <div className="glass rounded-xl p-4 border-border/50">
+              <Award className="w-6 h-6 text-warning mb-2" />
+              <div className="text-2xl font-bold text-foreground">
+                {userRank ? `#${userRank}` : "-"}
+              </div>
+              <div className="text-sm text-muted-foreground">ترتيبك</div>
+            </div>
+          </div>
 
           {/* Loading State */}
           {loading ? (

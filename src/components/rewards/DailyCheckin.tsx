@@ -3,7 +3,9 @@ import { Calendar, Gift, Check, Coins, Loader2, Flame, Trophy, Zap, Award } from
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
+import { streakBadges, getNewlyEarnedBadge, BadgeUnlockModal, Badge } from "@/components/badges/BadgeSystem";
 
 interface DailyCheckin {
   id: string;
@@ -17,20 +19,23 @@ interface StreakInfo {
 }
 
 const STREAK_MILESTONES = [
-  { days: 7, label: "أسبوع" },
-  { days: 14, label: "أسبوعين" },
-  { days: 30, label: "شهر" },
-  { days: 60, label: "شهرين" },
-  { days: 90, label: "3 أشهر" },
-  { days: 100, label: "100 يوم" },
+  { days: 7, bonus: 25, label: "أسبوع" },
+  { days: 14, bonus: 50, label: "أسبوعين" },
+  { days: 30, bonus: 100, label: "شهر" },
+  { days: 60, bonus: 200, label: "شهرين" },
+  { days: 90, bonus: 300, label: "3 أشهر" },
+  { days: 100, bonus: 500, label: "100 يوم" },
 ];
 
 export function DailyCheckinCalendar() {
-  const { user } = useAuth();
+  const { user, refreshProfile, profile } = useAuth();
   const [checkins, setCheckins] = useState<DailyCheckin[]>([]);
   const [loading, setLoading] = useState(true);
+  const [checkingIn, setCheckingIn] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [streakInfo, setStreakInfo] = useState<StreakInfo>({ current_streak: 0, longest_streak: 0 });
+  const [unlockedBadge, setUnlockedBadge] = useState<Badge | null>(null);
+  const [showBadgeModal, setShowBadgeModal] = useState(false);
 
   // Get days in current month
   const getDaysInMonth = (date: Date) => {
@@ -66,8 +71,6 @@ export function DailyCheckinCalendar() {
       fetchCheckins();
       fetchStreakInfo();
     } else {
-      setCheckins([]);
-      setStreakInfo({ current_streak: 0, longest_streak: 0 });
       setLoading(false);
     }
   }, [user, currentMonth]);
@@ -111,6 +114,75 @@ export function DailyCheckinCalendar() {
     setLoading(false);
   };
 
+  const handleCheckin = async () => {
+    if (!user) {
+      toast({
+        title: "يجب تسجيل الدخول",
+        description: "قم بتسجيل الدخول للحصول على نقاط الحضور اليومي",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setCheckingIn(true);
+
+    const { error } = await supabase
+      .from('daily_checkins')
+      .insert({
+        user_id: user.id,
+        checkin_date: new Date().toISOString().split('T')[0],
+        points_earned: 5
+      });
+
+    if (error) {
+      if (error.code === '23505') {
+        toast({
+          title: "تم تسجيل الحضور مسبقاً",
+          description: "لقد سجلت حضورك اليوم بالفعل!",
+          variant: "destructive"
+        });
+      } else {
+        console.error('Error checking in:', error);
+        toast({
+          title: "خطأ",
+          description: "حدث خطأ أثناء تسجيل الحضور",
+          variant: "destructive"
+        });
+      }
+    } else {
+      // Refresh data - the award_streak_badges trigger automatically updates badges
+      await fetchCheckins();
+      await fetchStreakInfo();
+      await refreshProfile();
+      
+      // Check for streak milestone
+      const newStreak = streakInfo.current_streak + 1;
+      const milestone = STREAK_MILESTONES.find(m => m.days === newStreak);
+      
+      // Check for new badge earned (the trigger already awarded it in DB)
+      const existingBadges = profile?.badges || [];
+      const newBadge = getNewlyEarnedBadge(newStreak, existingBadges);
+      
+      if (newBadge) {
+        // Show badge unlock modal - badge was already awarded by the database trigger
+        setUnlockedBadge(newBadge);
+        setShowBadgeModal(true);
+      } else if (milestone) {
+        toast({
+          title: `🔥 إنجاز ${milestone.label}!`,
+          description: `حصلت على ${milestone.bonus} نقطة إضافية لسلسلة ${milestone.days} يوم!`,
+        });
+      } else {
+        toast({
+          title: "🎉 تم تسجيل الحضور!",
+          description: "حصلت على 5 نقاط مجانية!",
+        });
+      }
+    }
+
+    setCheckingIn(false);
+  };
+
   // Get next milestone
   const getNextMilestone = () => {
     return STREAK_MILESTONES.find(m => m.days > streakInfo.current_streak);
@@ -133,9 +205,15 @@ export function DailyCheckinCalendar() {
     setCurrentMonth(new Date(year, month + 1, 1));
   };
 
+  const totalPointsThisMonth = checkins.reduce((sum, c) => sum + c.points_earned, 0);
 
   return (
     <>
+    <BadgeUnlockModal 
+      badge={unlockedBadge} 
+      isOpen={showBadgeModal} 
+      onClose={() => setShowBadgeModal(false)} 
+    />
     <div className="glass rounded-2xl p-6 border-primary/30 mb-8">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
@@ -144,7 +222,7 @@ export function DailyCheckinCalendar() {
         </h2>
         <div className="flex items-center gap-2 text-sm">
           <Gift className="w-4 h-4 text-accent" />
-          <span className="text-muted-foreground">مؤشر تفاعل فقط</span>
+          <span className="text-muted-foreground">+5 نقاط يومياً</span>
         </div>
       </div>
 
@@ -197,7 +275,7 @@ export function DailyCheckinCalendar() {
                 </div>
               </div>
             </div>
-            <div className="text-accent font-bold text-lg">هدف تحفيزي</div>
+            <div className="text-accent font-bold text-lg">+{nextMilestone.bonus}</div>
           </div>
           <div className="mt-3 h-2 bg-secondary rounded-full overflow-hidden">
             <motion.div 
@@ -210,11 +288,24 @@ export function DailyCheckinCalendar() {
         </motion.div>
       )}
 
+      {/* Welcome bonus info */}
+      <div className="bg-gradient-to-r from-success/20 to-success/5 rounded-xl p-4 mb-4 border border-success/30">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-success/20 flex items-center justify-center">
+            <Gift className="w-5 h-5 text-success" />
+          </div>
+          <div>
+            <div className="font-medium text-foreground">هدية الترحيب</div>
+            <div className="text-sm text-muted-foreground">كل مستخدم جديد يحصل على <span className="text-success font-bold">10 نقاط</span> مجاناً!</div>
+          </div>
+        </div>
+      </div>
+
       {/* Streak Milestones Info */}
       <div className="bg-secondary/30 rounded-xl p-4 mb-4 border border-border/50">
         <div className="flex items-center gap-2 mb-3">
           <Flame className="w-5 h-5 text-orange-500" />
-          <span className="font-medium text-foreground">أهداف السلاسل</span>
+          <span className="font-medium text-foreground">مكافآت السلاسل</span>
         </div>
         <div className="grid grid-cols-3 gap-2">
           {STREAK_MILESTONES.slice(0, 6).map((milestone) => (
@@ -230,7 +321,7 @@ export function DailyCheckinCalendar() {
                 {milestone.label}
               </div>
               <div className={`text-sm font-bold ${streakInfo.current_streak >= milestone.days ? "text-success" : "text-foreground"}`}>
-                {streakInfo.current_streak >= milestone.days ? "مكتمل" : "هدف"}
+                +{milestone.bonus}
               </div>
             </div>
           ))}
@@ -319,11 +410,42 @@ export function DailyCheckinCalendar() {
             <div className="text-sm text-muted-foreground">
               أيام الحضور هذا الشهر: <span className="text-foreground font-bold">{checkins.length}</span>
             </div>
+            <div className="flex items-center gap-1 text-accent font-bold">
+              <Coins className="w-4 h-4" />
+              <span>+{totalPointsThisMonth}</span>
+            </div>
           </div>
 
-          <p className="text-sm text-muted-foreground text-center py-2">
-            الحضور معروض للمتابعة فقط. التسجيل الجديد معلّق حتى التحقق من قواعد النقاط على الخادم؛ لا يمنح التقويم نقاطاً قابلة للاستبدال.
-          </p>
+          {/* Check-in button */}
+          {user ? (
+            <Button
+              onClick={handleCheckin}
+              disabled={todayCheckedIn || checkingIn}
+              className="w-full"
+              variant={todayCheckedIn ? "secondary" : "hero"}
+            >
+              {checkingIn ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  جاري التسجيل...
+                </>
+              ) : todayCheckedIn ? (
+                <>
+                  <Check className="w-4 h-4" />
+                  تم تسجيل حضور اليوم ✓
+                </>
+              ) : (
+                <>
+                  <Gift className="w-4 h-4" />
+                  سجّل حضورك واحصل على 5 نقاط!
+                </>
+              )}
+            </Button>
+          ) : (
+            <div className="text-center text-sm text-muted-foreground py-2">
+              سجّل دخولك للحصول على نقاط الحضور اليومي
+            </div>
+          )}
         </>
       )}
     </div>
